@@ -246,6 +246,13 @@ dialog{border-radius:24px}
 .rep-card .qlist button:hover{text-decoration:underline}
 .rep-diary{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.9rem}
 
+.brand{display:grid;gap:10px}
+.brand .headline{font-family:var(--f-display);font-weight:700;font-size:1.08rem;line-height:1.4}
+.brand .usp{background:color-mix(in srgb,var(--c) 12%,var(--surface));border-radius:16px;padding:12px 14px;font-weight:700}
+.brand .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.brand ul{margin:4px 0 0;padding-left:18px}
+.brand li{margin:2px 0}
+
 /* hero: muse + speech bubble */
 .hero{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:14px 18px;box-shadow:0 8px 24px var(--glow)}
 .doll{width:150px;height:auto;display:block}
@@ -442,8 +449,10 @@ dialog{border-radius:24px}
   </section>
 
   <section id="tab-portfolio" class="panel" hidden>
-    <div class="panel-head"><h2>Портфолио</h2><button class="btn small ghost" type="button" id="add-portfolio">+ Добавить</button></div>
-    <p class="lead">Проекты и достижения, которыми можно гордиться. Отсюда потом соберём разделы «О себе», «Опыт» и «Избранное» в LinkedIn.</p>
+    <div class="panel-head"><h2>Мой бренд</h2><button class="btn small ghost" type="button" id="edit-brand">Изменить</button></div>
+    <div id="brand"></div>
+    <div class="panel-head" style="margin-top:12px"><h2>Кейсы и достижения</h2><button class="btn small ghost" type="button" id="add-portfolio">+ Добавить</button></div>
+    <p class="lead">Проекты, которыми можно гордиться. Из них соберём кейсы для портфолио и разделы «Опыт» и «Избранное» в LinkedIn.</p>
     <div id="portfolio"></div>
   </section>
 </div>
@@ -1092,7 +1101,37 @@ function renderReport(){
       el("div",{class:"ttl"},r.title),r.note?el("div",{class:"fld"},r.note):null,qlist,txt));
   }
 }
-function renderExtra(){renderReport();renderDiary();renderQuestions();renderMaterials();renderIdeas();renderPortfolio()}
+/* мой бренд */
+const BRAND_FIELDS=[
+  {key:"headline",label:"Заголовок для LinkedIn",hint:"одна строка"},
+  {key:"about",label:"Обо мне",type:"textarea"},
+  {key:"usp",label:"Моё УТП (USP)",type:"textarea"},
+  {key:"positioning",label:"Варианты позиционирования",hint:"по строке на вариант",type:"textarea"},
+  {key:"audience",label:"Для кого я",hint:"по строке",type:"textarea"},
+  {key:"pillars",label:"Темы для LinkedIn",hint:"по строке на тему",type:"textarea"},
+  {key:"status",label:"Статус",type:"select",options:[["draft","Черновик — уточняем"],["final","Утверждено"]]},
+];
+function brandData(){return(GH.data&&GH.data.brand&&GH.data.brand.main)||null}
+document.getElementById("edit-brand").onclick=()=>{
+  if(!GH.data){toast("Сначала войди");return}
+  const b=brandData()||{status:"draft"};
+  openForm("Мой бренд",BRAND_FIELDS,b,v=>write(db=>db.doc("brand/main").set({...b,...v,updated:TODAY}),"Сохранено"),null);
+};
+function lines(x){return(x||"").split("\n").map(s=>s.replace(/^[-•\s]+/,"").trim()).filter(Boolean)}
+function renderBrand(){
+  const box=document.getElementById("brand");if(!box)return;box.replaceChildren();
+  if(!GH.data){box.append(el("div",{class:"empty"},"Появится после входа."));return}
+  const b=brandData();
+  if(!b){box.append(el("div",{class:"empty"},"Пока пусто. Попроси Claude набросать «Обо мне» и USP."));return}
+  const list=(title,arr)=>arr.length?el("div",{},el("b",{class:"label"},title),el("ul",{},...arr.map(x=>el("li",{},x)))):null;
+  box.append(el("div",{class:"brand"},
+    el("div",{class:"head"},el("span",{class:"pill "+(b.status==="final"?"now":"soon")},b.status==="final"?"Утверждено":"Черновик — уточняем"),b.by==="claude"?el("span",{class:"pill"},"от Claude"):null),
+    b.headline?el("div",{class:"headline"},b.headline):null,
+    b.usp?el("div",{class:"usp"},el("b",{class:"label",style:"display:block"},"Моё УТП"),b.usp):null,
+    b.about?fld("Обо мне",b.about):null,
+    el("div",{class:"cols"},list("Варианты позиционирования",lines(b.positioning)),list("Для кого я",lines(b.audience)),list("Темы для LinkedIn",lines(b.pillars)))));
+}
+function renderExtra(){renderBrand();renderReport();renderDiary();renderQuestions();renderMaterials();renderIdeas();renderPortfolio()}
 
 /* ---------- хранение в Supabase (вход по email) ---------- */
 const SB_URL="https://qzcrulxljphsfapdxilt.supabase.co";
