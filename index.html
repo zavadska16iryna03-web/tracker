@@ -220,6 +220,7 @@ section.panel{border-radius:24px;box-shadow:0 8px 24px var(--glow)}
 .tabs button{border-radius:999px;color:var(--c,var(--muted))}
 .tabs button[aria-selected="true"]{background:var(--c);color:#fff;box-shadow:0 4px 12px var(--glow)}
 .tabs button[data-tab="plan"]{--c:var(--p-plan)}
+.tabs button[data-tab="report"]{--c:var(--p-practice)}
 .tabs button[data-tab="diary"]{--c:var(--p-diary)}
 .tabs button[data-tab="questions"]{--c:var(--p-questions)}
 .tabs button[data-tab="materials"]{--c:var(--p-materials)}
@@ -227,10 +228,10 @@ section.panel{border-radius:24px;box-shadow:0 8px 24px var(--glow)}
 .tabs button[data-tab="portfolio"]{--c:var(--p-portfolio)}
 .tabs button[data-tab="books"]{--c:var(--p-books)}
 .tabs button[data-tab="linkedin"]{--c:var(--p-linkedin)}
-#tab-diary{--c:var(--p-diary)} #tab-questions{--c:var(--p-questions)} #tab-materials{--c:var(--p-materials)}
+#tab-report{--c:var(--p-practice)} #tab-diary{--c:var(--p-diary)} #tab-questions{--c:var(--p-questions)} #tab-materials{--c:var(--p-materials)}
 #tab-ideas{--c:var(--p-ideas)} #tab-portfolio{--c:var(--p-portfolio)} #tab-books{--c:var(--p-books)} #tab-linkedin{--c:var(--p-linkedin)}
-#tab-diary,#tab-questions,#tab-materials,#tab-ideas,#tab-portfolio,#tab-books,#tab-linkedin{border-top:6px solid var(--c);background:color-mix(in srgb,var(--c) 5%,var(--surface))}
-#tab-diary h2,#tab-questions h2,#tab-materials h2,#tab-ideas h2,#tab-portfolio h2,#tab-books h2,#tab-linkedin h2{color:var(--c)}
+#tab-report,#tab-diary,#tab-questions,#tab-materials,#tab-ideas,#tab-portfolio,#tab-books,#tab-linkedin{border-top:6px solid var(--c);background:color-mix(in srgb,var(--c) 5%,var(--surface))}
+#tab-report h2,#tab-diary h2,#tab-questions h2,#tab-materials h2,#tab-ideas h2,#tab-portfolio h2,#tab-books h2,#tab-linkedin h2{color:var(--c)}
 #tab-diary .btn:not(.ghost),#tab-questions .btn:not(.ghost),#tab-materials .btn:not(.ghost){background:var(--c)}
 .chk{border-radius:50%}
 .pill{border-radius:999px}
@@ -238,6 +239,12 @@ section.panel{border-radius:24px;box-shadow:0 8px 24px var(--glow)}
 .bar,.bar > i{border-radius:999px;height:7px}
 dialog{border-radius:24px}
 .linkbtn{color:var(--accent)}
+
+.rep-card .reptext{background:var(--surface);border:1px dashed color-mix(in srgb,var(--c) 45%,var(--line));border-radius:14px;padding:10px 12px;white-space:pre-wrap;font-size:.9rem;max-height:260px;overflow:auto}
+.rep-card .qlist{display:flex;flex-direction:column;gap:4px;font-size:.86rem}
+.rep-card .qlist button{all:unset;cursor:pointer;display:flex;gap:6px;align-items:baseline}
+.rep-card .qlist button:hover{text-decoration:underline}
+.rep-diary{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.9rem}
 
 /* hero: muse + speech bubble */
 .hero{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:14px 18px;box-shadow:0 8px 24px var(--glow)}
@@ -337,6 +344,7 @@ dialog{border-radius:24px}
 
   <div class="tabs" role="tablist" id="tabs">
     <button role="tab" data-tab="plan" aria-selected="true">План</button>
+    <button role="tab" data-tab="report" aria-selected="false">Отчёт</button>
     <button role="tab" data-tab="diary" aria-selected="false">Дневник</button>
     <button role="tab" data-tab="questions" aria-selected="false">Вопросы <span class="badge" id="q-badge" hidden></span></button>
     <button role="tab" data-tab="materials" aria-selected="false">Материалы</button>
@@ -383,6 +391,17 @@ dialog{border-radius:24px}
     <div class="muted" style="font-size:.85rem" id="cal-stat"></div>
     <h3 style="margin-top:8px">Пост недели</h3>
     <div class="list weeks" id="weeks"></div>
+  </section>
+
+  <section id="tab-report" class="panel" hidden>
+    <div class="panel-head">
+      <h2>Отчёт по практике</h2>
+      <span class="mono muted" id="rep-sum"></span>
+    </div>
+    <p class="lead">Forschungsbericht по Merkblatt: ~20 страниц. Здесь видно, какие разделы уже есть в черновике, для каких собран материал и где готов текст от Claude — его можно скопировать в Word. Попроси меня: «напиши раздел …», и текст появится здесь.</p>
+    <div class="bar" style="--c:var(--p-practice)"><i id="rep-bar" style="width:0"></i></div>
+    <div class="rep-diary" id="rep-diary"></div>
+    <div id="report"><div class="empty">Загружаю…</div></div>
   </section>
 
   <section id="tab-diary" class="panel" hidden>
@@ -783,7 +802,7 @@ document.getElementById("m-next").onclick=()=>{const[y,m]=calMonth.split("-").ma
 
 function selectTab(name){
   for(const b of document.querySelectorAll("#tabs button"))b.setAttribute("aria-selected",String(b.dataset.tab===name));
-  for(const n of["plan","diary","questions","materials","ideas","portfolio","books","linkedin"])document.getElementById("tab-"+n).hidden=n!==name;
+  for(const n of["plan","report","diary","questions","materials","ideas","portfolio","books","linkedin"])document.getElementById("tab-"+n).hidden=n!==name;
   try{localStorage.setItem("tab",name)}catch{}
 }
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)selectTab(b.dataset.tab)});
@@ -1029,13 +1048,57 @@ function renderPortfolio(){
       url?el("a",{href:url,target:"_blank",rel:"noopener"},"Открыть ссылку"):null));
   }
 }
-function renderExtra(){renderDiary();renderQuestions();renderMaterials();renderIdeas();renderPortfolio()}
+/* отчёт по практике */
+const REP_ST=[["empty","Пусто"],["material","Есть материал"],["draft","Есть в черновике"],["text","Текст от Claude"],["done","Готово"]];
+const REP_STM=Object.fromEntries(REP_ST);
+const REP_CLS={empty:"late",material:"soon",draft:"now",text:"now",done:"now"};
+async function copyText(txt,btn){
+  try{await navigator.clipboard.writeText(txt);btn.textContent="Скопировано ✓"}
+  catch{const ta=el("textarea",{style:"position:fixed;left:-9999px"});ta.value=txt;document.body.append(ta);ta.select();try{document.execCommand("copy");btn.textContent="Скопировано ✓"}catch{btn.textContent="Выдели текст и скопируй"}ta.remove()}
+  setTimeout(()=>btn.textContent="Скопировать текст",2500);
+}
+function openRep(r){
+  openForm(r.title,[
+    {key:"status",label:"Статус",type:"select",options:REP_ST},
+    {key:"note",label:"Что нужно для раздела",type:"textarea"},
+    {key:"text",label:"Текст раздела",hint:"можно править",type:"textarea"},
+  ],r,v=>write(db=>db.doc("report/"+r.id).update({...v,updated:TODAY}),"Сохранено"),null);
+}
+function renderReport(){
+  const box=document.getElementById("report");if(!box)return;box.replaceChildren();
+  const sum=document.getElementById("rep-sum"),bar=document.getElementById("rep-bar"),dbox=document.getElementById("rep-diary");
+  dbox.replaceChildren();
+  if(!GH.data){box.append(el("div",{class:"empty"},"Появится после входа."));sum.textContent="";return}
+  const rs=arr("report").sort((a,b)=>(a.order||0)-(b.order||0));
+  if(!rs.length){box.append(el("div",{class:"empty"},"Разделов пока нет. Попроси Claude разметить отчёт."));return}
+  const okN=rs.filter(r=>["draft","text","done"].includes(r.status)).length;
+  sum.textContent=okN+" из "+rs.length+" разделов";bar.style.width=Math.round(okN/rs.length*100)+"%";
+  const nDiary=arr("entries").filter(e=>e.t_practice).length;
+  dbox.append(el("span",{class:"pill proj",style:"--c:var(--p-diary)"},"Записей в дневнике для практики: "+nDiary),
+    el("button",{class:"linkbtn",type:"button",onclick:()=>{diaryFilter="t_practice";selectTab("diary");renderDiary()}},"Открыть их →"));
+  const Q=(GH.data.questions)||{};
+  for(const r of rs){
+    const qs=(r.questions||[]).map(id=>({id,...(Q[id]||{})})).filter(q=>q.q);
+    const qlist=qs.length?el("div",{class:"qlist"},el("b",{class:"label"},"Вопросы для этого раздела"),
+      ...qs.map(q=>el("button",{type:"button",onclick:()=>selectTab("questions")},el("span",{},q.status==="answered"?"✓":"○"),el("span",{class:q.status==="answered"?"muted":""},q.q)))):null;
+    let txt=null;
+    if(r.text){
+      const cb=el("button",{class:"btn small",type:"button"},"Скопировать текст");cb.onclick=()=>copyText(r.text,cb);
+      txt=el("div",{style:"display:flex;flex-direction:column;gap:6px"},el("b",{class:"label"},"Текст раздела"+(r.textBy==="claude"?" · от Claude":"")),el("div",{class:"reptext"},r.text),el("div",{class:"acts"},cb));
+    }
+    const edit=el("button",{class:"linkbtn",type:"button",onclick:()=>openRep(r)},"Изменить");
+    box.append(el("div",{class:"card rep-card"},
+      el("div",{class:"head"},el("span",{class:"pill "+(REP_CLS[r.status]||"")},REP_STM[r.status]||"Пусто"),r.merkblatt?el("span",{class:"pill"},"Merkblatt "+r.merkblatt):null,r.pages?el("span",{class:"mono"},"~"+r.pages+" стр."):null,el("span",{style:"flex:1"}),edit),
+      el("div",{class:"ttl"},r.title),r.note?el("div",{class:"fld"},r.note):null,qlist,txt));
+  }
+}
+function renderExtra(){renderReport();renderDiary();renderQuestions();renderMaterials();renderIdeas();renderPortfolio()}
 
 /* ---------- хранение в Supabase (вход по email) ---------- */
 const SB_URL="https://qzcrulxljphsfapdxilt.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF6Y3J1bHhsanBoc2ZhcGR4aWx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjM1MzgsImV4cCI6MjExMTYzOTUzOH0.l1iLHmiAqJ9K5n_-ZKGdnkYgOopYiKIBILp3YCPlxRs";
 const SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const GH={data:null,version:0,uid:null,email:"",saving:false,dirty:false,channel:null};
+const GH={data:null,version:0,uid:null,email:"",saving:false,dirty:false,channel:null,deleted:new Set()};
 const SKELETON={tasks:{},books:{},entries:{},questions:{},materials:{},ideas:{},portfolio:{},linkedin_days:{},linkedin_posts:{},meta:{}};
 
 function setSync(msg,bad){const s=document.getElementById("sync");s.textContent=msg||"";s.style.color=bad?"var(--bad)":""}
@@ -1056,7 +1119,7 @@ function makeDb(){
     doc(p){const[c,id]=p.split("/");return{
       async set(v){col(c)[id]=clone(v);changed()},
       async update(v){if(!col(c)[id])throw{code:"invalid_argument"};Object.assign(col(c)[id],clone(v));changed()},
-      async delete(){delete col(c)[id];changed()}}},
+      async delete(){delete col(c)[id];GH.deleted.add(c+"/"+id);changed()}}},
     collection(c){return{async add(v){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);col(c)[id]=clone(v);changed();return{id}}}}
   };
 }
@@ -1069,11 +1132,13 @@ async function save(){
     const payload=clone(GH.data);
     let{data,error}=await SB.from("user_data").update({data:payload,version:GH.version+1,updated_at:new Date().toISOString()}).eq("user_id",GH.uid).eq("version",GH.version).select("version");
     if(error)throw error;
-    if(!data||!data.length){ // другое устройство успело сохранить — берём его версию и записываем свои правки поверх
-      const cur=await SB.from("user_data").select("version").eq("user_id",GH.uid).single();
+    if(!data||!data.length){ // кто-то (другое устройство или Claude) успел сохранить — объединяем, ничего не теряя
+      const cur=await SB.from("user_data").select("data,version").eq("user_id",GH.uid).single();
       if(cur.error)throw cur.error;
-      ({data,error}=await SB.from("user_data").update({data:payload,version:cur.data.version+1,updated_at:new Date().toISOString()}).eq("user_id",GH.uid).eq("version",cur.data.version).select("version"));
+      const merged=mergeData(cur.data.data||{},payload);
+      ({data,error}=await SB.from("user_data").update({data:merged,version:cur.data.version+1,updated_at:new Date().toISOString()}).eq("user_id",GH.uid).eq("version",cur.data.version).select("version"));
       if(error||!data||!data.length)throw error||{message:"conflict"};
+      GH.data={...clone(SKELETON),...merged};derive();renderAll();
     }
     GH.version=data[0].version;
     if(!GH.dirty)setSync("Сохранено ✓");
@@ -1081,6 +1146,16 @@ async function save(){
     console.error(e);GH.dirty=true;
     setSync("Нет связи — сохраню позже",true);clearTimeout(saveTimer);saveTimer=setTimeout(save,6000);
   }finally{GH.saving=false}
+}
+function mergeData(remote,local){
+  const out=clone(local);
+  for(const[k,v]of Object.entries(remote)){
+    if(!(k in out)){out[k]=clone(v);continue}
+    if(v&&typeof v==="object"&&!Array.isArray(v)&&out[k]&&typeof out[k]==="object"){
+      for(const[id,item]of Object.entries(v)){if(!(id in out[k])&&!GH.deleted.has(k+"/"+id))out[k][id]=clone(item)}
+    }
+  }
+  return out;
 }
 async function loadData(){
   setSync("Загружаю…");
