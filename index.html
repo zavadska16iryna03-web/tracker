@@ -6,7 +6,7 @@
 :root{
   --bg:#F3F5F8; --surface:#FFFFFF; --sunk:#E8ECF2; --line:#D6DCE5;
   --fg:#18202C; --muted:#5D6878; --accent:#2B4FD8; --accent-ink:#FFFFFF;
-  --p-reports:#2B4FD8; --p-practice:#0E8F7E; --p-thesis:#8247C9; --p-books:#C9721F; --p-linkedin:#1F7FA8; --p-other:#6B7585;
+  --p-reports:#2B4FD8; --p-practice:#0E8F7E; --p-thesis:#8247C9; --p-books:#C9721F; --p-linkedin:#1F7FA8; --p-other:#6B7585; --p-work:#B4407A;
   --ok:#1E8E4E; --warn:#B7791F; --bad:#C9362B;
   --f-display:"Manrope",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:10px;
@@ -14,12 +14,12 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#10141B; --surface:#181E28; --sunk:#202835; --line:#2C3544;
   --fg:#E6EAF1; --muted:#97A2B3; --accent:#7D96FF; --accent-ink:#0D1220;
-  --p-reports:#7D96FF; --p-practice:#3CC2AE; --p-thesis:#B58AF0; --p-books:#EBA45A; --p-linkedin:#5BB7DE; --p-other:#97A2B3;
+  --p-reports:#7D96FF; --p-practice:#3CC2AE; --p-thesis:#B58AF0; --p-books:#EBA45A; --p-linkedin:#5BB7DE; --p-other:#97A2B3; --p-work:#E57BB0;
   --ok:#4CC47F; --warn:#E2AE55; --bad:#F07368; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#10141B; --surface:#181E28; --sunk:#202835; --line:#2C3544;
   --fg:#E6EAF1; --muted:#97A2B3; --accent:#7D96FF; --accent-ink:#0D1220;
-  --p-reports:#7D96FF; --p-practice:#3CC2AE; --p-thesis:#B58AF0; --p-books:#EBA45A; --p-linkedin:#5BB7DE; --p-other:#97A2B3;
+  --p-reports:#7D96FF; --p-practice:#3CC2AE; --p-thesis:#B58AF0; --p-books:#EBA45A; --p-linkedin:#5BB7DE; --p-other:#97A2B3; --p-work:#E57BB0;
   --ok:#4CC47F; --warn:#E2AE55; --bad:#F07368; color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -148,6 +148,31 @@ dialog textarea{min-height:80px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .actions .spacer{flex:1}
+.lead{margin:0;color:var(--muted);font-size:.9rem;max-width:65ch}
+.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:.7rem;font-weight:700;margin-left:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 12px;font-size:.84rem;font-weight:600;color:var(--muted)}
+.chips button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.week-h{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:12px 0 2px;border-top:1px solid var(--line);margin-top:6px}
+.week-h:first-child{border-top:0;margin-top:0;padding-top:0}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:6px;margin-top:8px;min-width:0}
+.card.clickable{cursor:pointer}
+.card.clickable:hover{border-color:var(--muted)}
+.card .head{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.card .ttl{font-weight:600;overflow-wrap:anywhere}
+.card .fld{font-size:.88rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.card .fld b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.card textarea{width:100%;min-height:64px;resize:vertical;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.card .acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card.answered{opacity:.85}
+.matform{display:flex;flex-direction:column;gap:8px;background:var(--bg);border:1px dashed var(--line);border-radius:var(--r);padding:12px}
+.matform .line,.logform .line{display:flex;gap:8px;flex-wrap:wrap}
+.matform input[type=text]{flex:1;min-width:160px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.matform input[type=file]{max-width:100%}
+.gfields{display:flex;flex-direction:column;gap:12px;max-height:min(62vh,620px);overflow:auto;padding-right:4px}
+.gfields .hint{font-weight:400;color:var(--muted);font-size:.8rem}
+.checkline{flex-direction:row!important;align-items:center;gap:10px!important;font-weight:500!important;cursor:pointer}
+.checkline input{width:22px!important;height:22px;padding:0!important;flex:none}
 .hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .syncrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:.88rem;z-index:20}
@@ -187,9 +212,13 @@ dialog textarea{min-height:80px;resize:vertical}
 
   <div class="tabs" role="tablist" id="tabs">
     <button role="tab" data-tab="plan" aria-selected="true">План</button>
+    <button role="tab" data-tab="diary" aria-selected="false">Дневник</button>
+    <button role="tab" data-tab="questions" aria-selected="false">Вопросы <span class="badge" id="q-badge" hidden></span></button>
+    <button role="tab" data-tab="materials" aria-selected="false">Материалы</button>
+    <button role="tab" data-tab="ideas" aria-selected="false">Идеи</button>
+    <button role="tab" data-tab="portfolio" aria-selected="false">Портфолио</button>
     <button role="tab" data-tab="books" aria-selected="false">Книги</button>
     <button role="tab" data-tab="linkedin" aria-selected="false">LinkedIn</button>
-    <button role="tab" data-tab="log" aria-selected="false">Журнал</button>
   </div>
 
   <div id="tab-plan" class="proj-grid"></div>
@@ -231,18 +260,62 @@ dialog textarea{min-height:80px;resize:vertical}
     <div class="list weeks" id="weeks"></div>
   </section>
 
-  <section id="tab-log" class="panel" hidden>
-    <div class="panel-head"><h2>Журнал прогресса</h2></div>
-    <form class="logform" id="logform">
-      <textarea id="log-text" placeholder="Что сделала сегодня, что поняла, что мешает"></textarea>
+  <section id="tab-diary" class="panel" hidden>
+    <div class="panel-head">
+      <h2>Дневник деятельности</h2>
+      <button class="btn small" type="button" id="add-entry">+ Новая запись</button>
+    </div>
+    <p class="lead">Одна запись — одно событие: рабочий день, задача, воркшоп, встреча, сданный отчёт. Из этих записей собираются отчёт по практике, идеи для Masterarbeit, посты и портфолио.</p>
+    <div class="chips" id="diary-filter"></div>
+    <div id="diary"><div class="empty">Загружаю…</div></div>
+  </section>
+
+  <section id="tab-questions" class="panel" hidden>
+    <div class="panel-head"><h2>Вопросы от Claude</h2></div>
+    <p class="lead">Отвечай коротко, как в переписке. Ответы я использую для отчёта по практике, тем магистерской, контент-плана и портфолио. Новые вопросы появляются, когда ты просишь меня сделать разбор.</p>
+    <div id="questions"><div class="empty">Загружаю…</div></div>
+  </section>
+
+  <section id="tab-materials" class="panel" hidden>
+    <div class="panel-head"><h2>Материалы</h2></div>
+    <p class="lead">Отчёты, документы по практике, презентации, конспекты воркшопов, PDF профиля LinkedIn. Файлы хранятся в твоём приватном репозитории. До 20 МБ на файл.</p>
+    <form class="matform" id="mat-form">
+      <input type="file" id="m-file" aria-label="Файл">
       <div class="line">
-        <select id="log-proj" aria-label="Проект"></select>
-        <button class="btn" type="submit">Добавить запись</button>
+        <select id="m-type" aria-label="Тип материала"></select>
+        <input type="text" id="m-note" placeholder="Что это и зачем (необязательно)" aria-label="Описание">
+        <button class="btn" type="submit" id="m-submit">Загрузить</button>
       </div>
     </form>
-    <div id="log"><div class="empty">Загружаю журнал…</div></div>
+    <div id="materials"><div class="empty">Загружаю…</div></div>
+  </section>
+
+  <section id="tab-ideas" class="panel" hidden>
+    <div class="panel-head"><h2>Посты для LinkedIn</h2><button class="btn small ghost" type="button" id="add-post">+ Идея поста</button></div>
+    <div id="ideas-post"></div>
+    <div class="panel-head" style="margin-top:10px"><h2>Темы для Masterarbeit</h2><button class="btn small ghost" type="button" id="add-thesis">+ Идея темы</button></div>
+    <div id="ideas-thesis"></div>
+  </section>
+
+  <section id="tab-portfolio" class="panel" hidden>
+    <div class="panel-head"><h2>Портфолио</h2><button class="btn small ghost" type="button" id="add-portfolio">+ Добавить</button></div>
+    <p class="lead">Проекты и достижения, которыми можно гордиться. Отсюда потом соберём разделы «О себе», «Опыт» и «Избранное» в LinkedIn.</p>
+    <div id="portfolio"></div>
   </section>
 </div>
+
+<dialog id="gdlg">
+  <form id="g-form">
+    <h2 id="g-title">Запись</h2>
+    <div id="g-fields" class="gfields"></div>
+    <div class="actions">
+      <button type="button" class="btn ghost small" id="g-del">Удалить</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost" id="g-cancel">Отмена</button>
+      <button type="submit" class="btn">Сохранить</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="dlg">
   <form id="dlg-form" method="dialog">
@@ -283,10 +356,11 @@ dialog textarea{min-height:80px;resize:vertical}
 
 <script>
 const PROJECTS = [
-  {id:"reports",  name:"Отчёты",            c:"var(--p-reports)",  deadline:"2026-12-31", hint:"все отчёты готовы к 31 декабря"},
+  {id:"reports",  name:"Отчёты Stepnet",    c:"var(--p-reports)",  deadline:"2026-12-31", hint:"все отчёты готовы к 31 декабря"},
   {id:"practice", name:"Отчёт по практике", c:"var(--p-practice)", deadline:"2027-01-31", hint:"пишу во время практики, в идеале до конца января"},
   {id:"thesis",   name:"Masterarbeit",      c:"var(--p-thesis)",   deadline:"2027-01-31", hint:"в январе тема и письмо научному руководителю, с февраля пишу"},
-  {id:"linkedin", name:"LinkedIn",          c:"var(--p-linkedin)", deadline:null, hint:"15 минут в день и пост раз в неделю"},
+  {id:"work",     name:"Работа",            c:"var(--p-work)",     deadline:null, hint:"текущие задачи: чем я сейчас занимаюсь"},
+  {id:"linkedin", name:"LinkedIn",         c:"var(--p-linkedin)", deadline:null, hint:"15 минут в день и пост раз в неделю"},
   {id:"other",    name:"Входящие и другое", c:"var(--p-other)",    deadline:null, hint:"быстрые записи — разбери и перенеси в нужный блок"},
 ];
 const PMAP = Object.fromEntries(PROJECTS.map(p=>[p.id,p]));
@@ -378,6 +452,8 @@ function renderFocus(){
   const cb=el("input",{type:"checkbox",class:"chk",style:"--c:var(--p-linkedin)","aria-label":"LinkedIn 15 минут сегодня"});cb.checked=liDone;
   cb.addEventListener("change",()=>toggleLiDay(TODAY,cb.checked));
   box.append(el("div",{class:"row"+(liDone?" done":"")},cb,el("div",{class:"t",onclick:()=>selectTab("linkedin")},el("div",{class:"title"},"LinkedIn — 15 минут сегодня"),el("div",{class:"meta"},el("span",{class:"pill proj",style:"--c:var(--p-linkedin)"},"Каждый день"))),el("span")));
+  const oq=Object.values((typeof GH!=="undefined"&&GH.data&&GH.data.questions)||{}).filter(q=>q.status!=="answered").length;
+  if(oq)box.append(el("div",{class:"row"},el("span",{class:"dot",style:"--c:var(--bad);margin:7px 6px"}),el("div",{class:"t",onclick:()=>selectTab("questions")},el("div",{class:"title"},"Ответить на вопросы Claude: "+oq),el("div",{class:"meta"},el("span",{class:"pill proj",style:"--c:var(--p-other)"},"для практики, темы и постов"))),el("span")));
   if(!ts.length&&!cur)box.prepend(el("div",{class:"empty"},"Срочного нет. Загляни в «План», чтобы выбрать следующий шаг."));
 }
 
@@ -484,20 +560,7 @@ function renderLinkedIn(){
   }
 }
 
-function renderLog(){
-  const box=document.getElementById("log");box.replaceChildren();
-  if(!S.loaded.log){box.append(el("div",{class:"empty"},"Загружаю журнал…"));return}
-  if(!S.log.length){box.append(el("div",{class:"empty"},"Записей пока нет. Пара строк в конце дня — и через месяц будет видно, сколько всего сделано."));return}
-  for(const e of S.log){
-    const p=PMAP[e.project]||(e.project==="books"?BOOKS_P:null);
-    let armed=false;
-    const del=el("button",{class:"linkbtn",type:"button",style:"color:var(--muted)"},"удалить");
-    del.addEventListener("click",()=>{if(!armed){armed=true;del.textContent="точно удалить?";del.style.color="var(--bad)";setTimeout(()=>{armed=false;del.textContent="удалить";del.style.color="var(--muted)"},3000);return}write(db=>db.doc("log/"+e.id).delete(),"Запись удалена")});
-    box.append(el("div",{class:"entry"},el("div",{class:"meta"},el("span",{class:"mono"},fmt(e.date)),p?el("span",{class:"pill proj",style:"--c:"+p.c},p.name):null,el("span",{style:"flex:1"}),del),el("p",{},e.text)));
-  }
-}
-
-function renderAll(){renderDeadlines();renderFocus();renderTimeline();renderPlan();renderBooks();renderLinkedIn();renderLog()}
+function renderAll(){renderDeadlines();renderFocus();renderTimeline();renderPlan();renderBooks();renderLinkedIn();if(typeof renderExtra==="function")renderExtra()}
 
 /* ---------- actions ---------- */
 function toggleLiDay(ds,on){
@@ -537,31 +600,219 @@ document.getElementById("capture").addEventListener("submit",e=>{
   e.preventDefault();const i=document.getElementById("capture-input");const v=i.value.trim();if(!v)return;
   write(db=>db.collection("tasks").add({title:v,project:"other",status:"todo",order:999,start:null,due:null,note:"",created:TODAY}),"Записано во «Входящие»").then(ok=>{if(ok)i.value=""});
 });
-document.getElementById("logform").addEventListener("submit",e=>{
-  e.preventDefault();const ta=document.getElementById("log-text");const v=ta.value.trim();if(!v)return;
-  write(db=>db.collection("log").add({text:v,project:document.getElementById("log-proj").value,date:TODAY,ts:Date.now()}),"Записано в журнал").then(ok=>{if(ok)ta.value=""});
-});
 document.getElementById("m-prev").onclick=()=>{const[y,m]=calMonth.split("-").map(Number);const d=new Date(y,m-2,1);calMonth=d.getFullYear()+"-"+pad(d.getMonth()+1);renderLinkedIn()};
 document.getElementById("m-next").onclick=()=>{const[y,m]=calMonth.split("-").map(Number);const d=new Date(y,m,1);calMonth=d.getFullYear()+"-"+pad(d.getMonth()+1);renderLinkedIn()};
 
 function selectTab(name){
   for(const b of document.querySelectorAll("#tabs button"))b.setAttribute("aria-selected",String(b.dataset.tab===name));
-  for(const n of["plan","books","linkedin","log"])document.getElementById("tab-"+n).hidden=n!==name;
+  for(const n of["plan","diary","questions","materials","ideas","portfolio","books","linkedin"])document.getElementById("tab-"+n).hidden=n!==name;
   try{localStorage.setItem("tab",name)}catch{}
 }
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)selectTab(b.dataset.tab)});
 
-/* ---------- init ---------- */
-(function initStatic(){
-  const d=new Date();
-  document.getElementById("today").textContent="Сегодня "+d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear();
-  const fp=document.getElementById("f-proj"),lp=document.getElementById("log-proj");
-  for(const p of PROJECTS)fp.append(el("option",{value:p.id},p.name));
-  lp.append(el("option",{value:""},"Без блока"));
-  for(const p of[...PROJECTS.slice(0,3),BOOKS_P,...PROJECTS.slice(3)])lp.append(el("option",{value:p.id},p.name));
-  try{const t=localStorage.getItem("tab");if(t)selectTab(t)}catch{}
-  renderAll();
-})();
+/* ---------- дневник, вопросы, материалы, идеи, портфолио ---------- */
+const ETYPES=[["work","Работа / практика"],["workshop","Воркшоп / курс"],["study","Учёба"],["event","Мероприятие"],["other","Другое"]];
+const ETYPE=Object.fromEntries(ETYPES);
+const ASPECTS={practice:["Практика","var(--p-practice)"],thesis:["Masterarbeit","var(--p-thesis)"],linkedin:["LinkedIn","var(--p-linkedin)"],portfolio:["Портфолио","var(--p-books)"],work:["Работа","var(--p-work)"],reports:["Отчёты Stepnet","var(--p-reports)"],general:["О тебе","var(--p-other)"]};
+const MTYPES=[["report","Отчёт"],["practice","Практика"],["thesis","Masterarbeit"],["workshop","Воркшоп / курс"],["linkedin","LinkedIn"],["other","Другое"]];
+const MTYPE=Object.fromEntries(MTYPES);
+const POST_ST=[["idea","Идея"],["draft","Черновик"],["ready","Готов"],["published","Опубликован"]];
+const THESIS_ST=[["idea","Думаю"],["like","Нравится"],["chosen","Выбрала"],["no","Отказалась"]];
+let diaryFilter="all";
+const DFILTERS=[["all","Все"],["t_practice","Для практики"],["thesis","Masterarbeit"],["t_linkedin","LinkedIn"],["t_portfolio","Портфолио"]];
+const arr=c=>Object.entries((GH.data&&GH.data[c])||{}).map(([id,v])=>({id,...v}));
+const safeUrl=u=>typeof u==="string"&&/^https:\/\//.test(u)?u:null;
+
+/* общий диалог-форма */
+const gdlg=document.getElementById("gdlg");let gState=null;
+function openForm(title,fields,values,onSave,onDelete){
+  gState={fields,onSave,onDelete};values=values||{};
+  document.getElementById("g-title").textContent=title;
+  const box=document.getElementById("g-fields");box.replaceChildren();
+  for(const f of fields){
+    const id="g-"+f.key;let input;
+    if(f.type==="check"){input=el("input",{type:"checkbox",id,class:"chk"});input.checked=!!values[f.key];box.append(el("label",{class:"checkline"},input,f.label));continue}
+    if(f.type==="textarea")input=el("textarea",{id,placeholder:f.ph||""});
+    else if(f.type==="select"){input=el("select",{id});for(const[v,l]of f.options)input.append(el("option",{value:v},l))}
+    else input=el("input",{id,type:f.type||"text",placeholder:f.ph||""});
+    input.value=values[f.key]??(f.def??"");
+    box.append(el("label",{},el("span",{},f.label,f.hint?el("span",{class:"hint"}," — "+f.hint):null),input));
+  }
+  const del=document.getElementById("g-del");del.hidden=!onDelete;del.textContent="Удалить";del.className="btn ghost small";del.dataset.armed="";
+  gdlg.showModal();
+}
+document.getElementById("g-cancel").onclick=()=>gdlg.close();
+document.getElementById("g-del").onclick=e=>{
+  const b=e.currentTarget;
+  if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Точно удалить?";b.className="btn danger small";return}
+  gdlg.close();gState.onDelete();
+};
+document.getElementById("g-form").addEventListener("submit",e=>{
+  e.preventDefault();const v={};
+  for(const f of gState.fields){const i=document.getElementById("g-"+f.key);v[f.key]=f.type==="check"?i.checked:i.value.trim()}
+  const first=gState.fields.find(f=>f.required);if(first&&!v[first.key]){document.getElementById("g-"+first.key).focus();return}
+  gdlg.close();gState.onSave(v);
+});
+function fld(label,text){return text?el("div",{class:"fld"},el("b",{},label),text):null}
+function apill(key){const a=ASPECTS[key]||ASPECTS.general;return el("span",{class:"pill proj",style:"--c:"+a[1]},a[0])}
+
+/* дневник */
+const ENTRY_FIELDS=[
+  {key:"date",label:"Дата",type:"date",def:TODAY},
+  {key:"type",label:"Что это было",type:"select",options:ETYPES},
+  {key:"title",label:"Коротко, одной строкой",ph:"Например: анализ опроса грузинских студентов",required:true},
+  {key:"what",label:"Что делала?",type:"textarea",ph:"Задачи, шаги, с кем работала, какие инструменты"},
+  {key:"result",label:"Что получилось?",type:"textarea",ph:"Результат, цифры, что сдала или запустила"},
+  {key:"learned",label:"Чему научилась?",hint:"навыки, знания",type:"textarea"},
+  {key:"hard",label:"Что было сложным или удивило?",type:"textarea"},
+  {key:"thesis",label:"Связь с Masterarbeit",hint:"если есть",type:"textarea",ph:"Вопрос или наблюдение, которое можно исследовать"},
+  {key:"t_practice",label:"Пойдёт в отчёт по практике",type:"check"},
+  {key:"t_linkedin",label:"Можно рассказать в LinkedIn",type:"check"},
+  {key:"t_portfolio",label:"Добавить в портфолио",type:"check"},
+];
+function openEntry(e){
+  openForm(e?"Запись в дневнике":"Новая запись",ENTRY_FIELDS,e||{t_practice:true},
+    v=>write(db=>e?db.doc("entries/"+e.id).update(v):db.collection("entries").add({...v,ts:Date.now()}),e?"Сохранено":"Запись добавлена"),
+    e?()=>write(db=>db.doc("entries/"+e.id).delete(),"Запись удалена"):null);
+}
+document.getElementById("add-entry").onclick=()=>openEntry(null);
+function renderDiary(){
+  const fb=document.getElementById("diary-filter");fb.replaceChildren();
+  for(const[k,l]of DFILTERS)fb.append(el("button",{type:"button","aria-pressed":String(diaryFilter===k),onclick:()=>{diaryFilter=k;renderDiary()}},l));
+  const box=document.getElementById("diary");box.replaceChildren();
+  if(!GH.data){box.append(el("div",{class:"empty"},"Данные появятся после подключения ключа."));return}
+  let es=arr("entries").sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.ts||0)-(a.ts||0));
+  if(diaryFilter!=="all")es=es.filter(e=>diaryFilter==="thesis"?!!e.thesis:!!e[diaryFilter]);
+  if(!es.length){box.append(el("div",{class:"empty"},diaryFilter==="all"?"Записей пока нет. Нажми «+ Новая запись» после рабочего дня, воркшопа или встречи — 3–5 минут хватит.":"Нет записей с этой отметкой."));return}
+  let wk=null;
+  for(const e of es){
+    const w=mondayOf(e.date||TODAY);
+    if(w!==wk){wk=w;box.append(el("div",{class:"week-h"},"Неделя "+fmt(w)+" – "+fmt(addDays(w,6))))}
+    box.append(el("div",{class:"card clickable",tabindex:"0",role:"button",onclick:()=>openEntry(e),onkeydown:ev=>{if(ev.key==="Enter")openEntry(e)}},
+      el("div",{class:"head"},el("span",{class:"mono"},fmt(e.date)),el("span",{class:"pill"},ETYPE[e.type]||"Другое"),
+        e.t_practice?apill("practice"):null,e.thesis?apill("thesis"):null,e.t_linkedin?apill("linkedin"):null,e.t_portfolio?apill("portfolio"):null),
+      el("div",{class:"ttl"},e.title||"Без названия"),
+      fld("Что делала",e.what),fld("Результат",e.result),fld("Чему научилась",e.learned),fld("Сложное",e.hard),fld("Для Masterarbeit",e.thesis)));
+  }
+}
+
+/* вопросы */
+function renderQuestions(){
+  const box=document.getElementById("questions");box.replaceChildren();
+  const qs=arr("questions").sort((a,b)=>(a.ts||0)-(b.ts||0));
+  const open=qs.filter(q=>q.status!=="answered"),done=qs.filter(q=>q.status==="answered").reverse();
+  const badge=document.getElementById("q-badge");badge.textContent=open.length;badge.hidden=!open.length;
+  if(!GH.data){box.append(el("div",{class:"empty"},"Вопросы появятся после подключения ключа."));return}
+  if(!qs.length){box.append(el("div",{class:"empty"},"Вопросов пока нет. Напиши мне «сделай разбор», и я задам новые."));return}
+  if(!open.length)box.append(el("div",{class:"empty"},"На все вопросы есть ответы. Новые появятся после следующего разбора."));
+  const card=(q,answered)=>{
+    const ta=el("textarea",{id:"qa-"+q.id,placeholder:"Твой ответ"});ta.value=q.answer||"";
+    const btn=el("button",{class:"btn small",type:"button"},answered?"Сохранить ответ":"Ответить");
+    btn.onclick=()=>{const v=ta.value.trim();if(!v){ta.focus();return}write(db=>db.doc("questions/"+q.id).update({answer:v,status:"answered",answeredAt:TODAY}),"Ответ сохранён")};
+    const skip=answered?null:el("button",{class:"linkbtn",type:"button",style:"color:var(--muted)"},"пропустить");
+    if(skip)skip.onclick=()=>write(db=>db.doc("questions/"+q.id).update({answer:"(пропущено)",status:"answered",answeredAt:TODAY}));
+    return el("div",{class:"card"+(answered?" answered":"")},el("div",{class:"head"},apill(q.aspect),q.ts?el("span",{class:"mono"},fmt(iso(new Date(q.ts)))):null),
+      el("div",{class:"ttl"},q.q),q.why?el("div",{class:"fld muted"},q.why):null,ta,el("div",{class:"acts"},btn,skip));
+  };
+  for(const q of open)box.append(card(q,false));
+  if(done.length){box.append(el("div",{class:"week-h"},"С ответом · "+done.length));for(const q of done)box.append(card(q,true))}
+}
+
+/* материалы */
+function renderMaterials(){
+  const box=document.getElementById("materials");box.replaceChildren();
+  if(!GH.data){box.append(el("div",{class:"empty"},"Материалы появятся после подключения ключа."));return}
+  const ms=arr("materials").sort((a,b)=>(b.ts||0)-(a.ts||0));
+  if(!ms.length){box.append(el("div",{class:"empty"},"Пока ничего не загружено. Начни с документов по практике и PDF профиля LinkedIn."));return}
+  for(const m of ms){
+    const openB=el("button",{class:"btn small ghost",type:"button"},"Открыть");openB.onclick=()=>openMaterial(m);
+    let armed=false;const delB=el("button",{class:"linkbtn",type:"button",style:"color:var(--muted)"},"удалить");
+    delB.onclick=()=>{if(!armed){armed=true;delB.textContent="точно удалить файл?";delB.style.color="var(--bad)";setTimeout(()=>{armed=false;delB.textContent="удалить";delB.style.color="var(--muted)"},3500);return}deleteMaterial(m)};
+    const kb=m.size>1048576?(m.size/1048576).toFixed(1)+" МБ":Math.max(1,Math.round((m.size||0)/1024))+" КБ";
+    box.append(el("div",{class:"card"},el("div",{class:"head"},el("span",{class:"mono"},fmt(m.date)),el("span",{class:"pill"},MTYPE[m.type]||"Другое"),el("span",{class:"mono"},kb),m.reviewed?el("span",{class:"pill now"},"Claude посмотрел"):null),
+      el("div",{class:"ttl"},m.name),m.note?el("div",{class:"fld"},m.note):null,el("div",{class:"acts"},openB,delB)));
+  }
+}
+document.getElementById("mat-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const fi=document.getElementById("m-file"),f=fi.files&&fi.files[0];if(!f){toast("Сначала выбери файл");return}
+  if(!S.db){toast("Сначала подключи ключ доступа");return}
+  if(f.size>20*1048576){toast("Файл больше 20 МБ — сожми его или раздели");return}
+  const btn=document.getElementById("m-submit");btn.disabled=true;btn.textContent="Загружаю…";
+  try{await uploadMaterial(f,document.getElementById("m-type").value,document.getElementById("m-note").value.trim());fi.value="";document.getElementById("m-note").value="";toast("Файл загружен")}
+  catch(err){toast(err&&err.code==="auth"?"Ключ не даёт загружать файлы — проверь доступ Contents: Read and write":"Не загрузилось, попробуй ещё раз");console.error(err)}
+  finally{btn.disabled=false;btn.textContent="Загрузить"}
+});
+
+/* идеи */
+function ideaFields(kind){return kind==="post"?[
+  {key:"title",label:"Тема поста",required:true},
+  {key:"status",label:"Статус",type:"select",options:POST_ST},
+  {key:"week",label:"Неделя публикации",type:"date"},
+  {key:"note",label:"Главная мысль",type:"textarea",ph:"Что читатель должен вынести из поста"},
+  {key:"draft",label:"Черновик",type:"textarea"},
+  {key:"source",label:"Откуда идея",ph:"Запись в дневнике, воркшоп, отчёт…"},
+]:[
+  {key:"title",label:"Тема или вопрос исследования",required:true},
+  {key:"status",label:"Статус",type:"select",options:THESIS_ST},
+  {key:"note",label:"Почему интересно, какие данные и метод",type:"textarea"},
+  {key:"source",label:"Откуда идея",ph:"Отчёт, практика, курс…"},
+]}
+function openIdea(i,kind){
+  kind=i?i.kind:kind;
+  openForm(i?(kind==="post"?"Идея поста":"Тема Masterarbeit"):(kind==="post"?"Новая идея поста":"Новая тема"),ideaFields(kind),i||{status:"idea"},
+    v=>write(db=>i?db.doc("ideas/"+i.id).update(v):db.collection("ideas").add({...v,kind,by:"me",ts:Date.now()}),"Сохранено"),
+    i?()=>write(db=>db.doc("ideas/"+i.id).delete(),"Удалено"):null);
+}
+document.getElementById("add-post").onclick=()=>openIdea(null,"post");
+document.getElementById("add-thesis").onclick=()=>openIdea(null,"thesis");
+function renderIdeas(){
+  for(const kind of["post","thesis"]){
+    const box=document.getElementById("ideas-"+kind);box.replaceChildren();
+    if(!GH.data){box.append(el("div",{class:"empty"},"Появятся после подключения ключа."));continue}
+    const ST=Object.fromEntries(kind==="post"?POST_ST:THESIS_ST);
+    const order=(kind==="post"?POST_ST:THESIS_ST).map(x=>x[0]);
+    const is=arr("ideas").filter(x=>x.kind===kind).sort((a,b)=>order.indexOf(a.status)-order.indexOf(b.status)||(a.week||"9").localeCompare(b.week||"9")||(b.ts||0)-(a.ts||0));
+    if(!is.length){box.append(el("div",{class:"empty"},kind==="post"?"Идей пока нет. Отмечай в дневнике «Можно рассказать в LinkedIn», и я предложу темы.":"Идей пока нет. Заполняй в дневнике поле «Связь с Masterarbeit», и я соберу варианты тем."));continue}
+    for(const x of is){
+      const stCls={published:"now",ready:"soon",chosen:"now",like:"soon",no:"late"}[x.status]||"";
+      box.append(el("div",{class:"card clickable",tabindex:"0",role:"button",onclick:()=>openIdea(x),onkeydown:ev=>{if(ev.key==="Enter")openIdea(x)}},
+        el("div",{class:"head"},el("span",{class:"pill "+stCls},ST[x.status]||ST.idea),x.week?el("span",{class:"mono"},"неделя "+fmt(mondayOf(x.week))):null,x.by==="claude"?el("span",{class:"pill"},"от Claude"):null),
+        el("div",{class:"ttl"},x.title),fld("Главная мысль",x.note),x.draft?fld("Черновик",x.draft.length>280?x.draft.slice(0,280)+"…":x.draft):null,fld("Откуда",x.source)));
+    }
+  }
+}
+
+/* портфолио */
+const PF_FIELDS=[
+  {key:"title",label:"Проект или достижение",required:true},
+  {key:"period",label:"Когда",ph:"Например: осень 2026"},
+  {key:"role",label:"Моя роль"},
+  {key:"result",label:"Результат",type:"textarea",ph:"Что получилось, цифры, кому помогло"},
+  {key:"skills",label:"Навыки",hint:"через запятую",ph:"анализ данных, отчётность, немецкий"},
+  {key:"link",label:"Ссылка",hint:"если есть",type:"url",ph:"https://…"},
+];
+function openPf(p){
+  openForm(p?"Пункт портфолио":"Новый пункт портфолио",PF_FIELDS,p||{},
+    v=>write(db=>p?db.doc("portfolio/"+p.id).update(v):db.collection("portfolio").add({...v,by:"me",ts:Date.now()}),"Сохранено"),
+    p?()=>write(db=>db.doc("portfolio/"+p.id).delete(),"Удалено"):null);
+}
+document.getElementById("add-portfolio").onclick=()=>openPf(null);
+function renderPortfolio(){
+  const box=document.getElementById("portfolio");box.replaceChildren();
+  if(!GH.data){box.append(el("div",{class:"empty"},"Появится после подключения ключа."));return}
+  const ps=arr("portfolio").sort((a,b)=>(b.ts||0)-(a.ts||0));
+  if(!ps.length){box.append(el("div",{class:"empty"},"Пока пусто. Отмечай в дневнике «Добавить в портфолио», и я соберу пункты."));return}
+  for(const p of ps){
+    const url=safeUrl(p.link);
+    box.append(el("div",{class:"card clickable",tabindex:"0",role:"button",onclick:ev=>{if(ev.target.closest("a"))return;openPf(p)},onkeydown:ev=>{if(ev.key==="Enter")openPf(p)}},
+      el("div",{class:"head"},p.period?el("span",{class:"mono"},p.period):null,p.by==="claude"?el("span",{class:"pill"},"от Claude"):null),
+      el("div",{class:"ttl"},p.title),fld("Роль",p.role),fld("Результат",p.result),
+      p.skills?el("div",{class:"head"},...p.skills.split(",").map(s=>s.trim()).filter(Boolean).map(s=>el("span",{class:"pill proj",style:"--c:var(--accent)"},s))):null,
+      url?el("a",{href:url,target:"_blank",rel:"noopener"},"Открыть ссылку"):null));
+  }
+}
+function renderExtra(){renderDiary();renderQuestions();renderMaterials();renderIdeas();renderPortfolio()}
 
 /* ---------- хранение в приватном репозитории GitHub ---------- */
 const GH_DEFAULT={owner:"zavadska16iryna03-web",repo:"tracker-data",path:"data.json"};
@@ -648,6 +899,45 @@ document.addEventListener("visibilitychange",refreshIfIdle);
 window.addEventListener("focus",refreshIfIdle);
 window.addEventListener("beforeunload",e=>{if(GH.dirty||GH.saving){e.preventDefault();e.returnValue=""}});
 
+/* файлы-материалы */
+function ghFile(method,path,body,raw){
+  return fetch(`https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}/contents/${path.split("/").map(encodeURIComponent).join("/")}`+(method==="GET"?`?t=${Date.now()}`:""),{
+    method,cache:"no-store",
+    headers:{Authorization:"Bearer "+GH.token,Accept:raw?"application/vnd.github.raw+json":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},
+    body:body?JSON.stringify(body):undefined});
+}
+function bytesToB64(bytes){let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(bin)}
+async function uploadMaterial(file,type,note){
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  const safe=file.name.normalize("NFC").replace(/[^\p{L}\p{N}._-]+/gu,"_").slice(-80)||"file";
+  const path=`materials/${TODAY}-${Date.now().toString(36)}-${safe}`;
+  const r=await ghFile("PUT",path,{message:"Материал: "+file.name,content:bytesToB64(bytes)});
+  if(r.status===401||r.status===403)throw{code:"auth"};
+  if(!r.ok)throw{code:"net",status:r.status};
+  const j=await r.json();
+  await S.db.collection("materials").add({name:file.name,path,sha:j.content.sha,size:file.size,mime:file.type||"",type,note,date:TODAY,ts:Date.now()});
+}
+async function openMaterial(m){
+  const w=window.open("","_blank");
+  try{
+    const r=await ghFile("GET",m.path,null,true);
+    if(!r.ok)throw new Error(r.status);
+    const blob=new Blob([await r.arrayBuffer()],{type:m.mime||"application/octet-stream"});
+    const url=URL.createObjectURL(blob);
+    if(w&&!w.closed){w.location.href=url}
+    else{const a=el("a",{href:url,download:m.name});document.body.append(a);a.click();a.remove()}
+    setTimeout(()=>URL.revokeObjectURL(url),120000);
+  }catch(e){if(w)w.close();toast("Не получилось открыть файл");console.error(e)}
+}
+async function deleteMaterial(m){
+  try{
+    let sha=m.sha;
+    const meta=await ghFile("GET",m.path);if(meta.ok)sha=(await meta.json()).sha;
+    if(meta.ok){const r=await ghFile("DELETE",m.path,{message:"Удалён материал: "+m.name,sha});if(!r.ok)throw new Error(r.status)}
+    await write(db=>db.doc("materials/"+m.id).delete(),"Файл удалён");
+  }catch(e){toast("Не получилось удалить файл");console.error(e)}
+}
+
 /* настройки ключа */
 const sdlg=document.getElementById("sdlg");
 document.getElementById("open-settings").onclick=()=>{
@@ -666,5 +956,18 @@ document.getElementById("s-form").addEventListener("submit",e=>{
   sdlg.close();loadFromGitHub();
 });
 loadFromGitHub();
+
+/* ---------- init ---------- */
+(function initStatic(){
+  const d=new Date();
+  document.getElementById("today").textContent="Сегодня "+d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear();
+  const fp=document.getElementById("f-proj");
+  for(const p of PROJECTS)fp.append(el("option",{value:p.id},p.name));
+  const mt=document.getElementById("m-type");
+  for(const[v,l]of MTYPES)mt.append(el("option",{value:v},l));
+  try{const t=localStorage.getItem("tab");if(t&&document.getElementById("tab-"+t))selectTab(t)}catch{}
+  renderAll();
+})();
+
 </script>
 </body></html>
