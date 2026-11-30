@@ -294,7 +294,7 @@ dialog textarea{min-height:80px;resize:vertical}
 
   <section id="tab-materials" class="panel" hidden>
     <div class="panel-head"><h2>Материалы</h2></div>
-    <p class="lead">Отчёты, документы по практике, презентации, конспекты воркшопов, PDF профиля LinkedIn. Файлы хранятся в твоём приватном репозитории. До 20 МБ на файл.</p>
+    <p class="lead">Отчёты, документы по практике, презентации, конспекты воркшопов, PDF профиля LinkedIn. Файлы хранятся в твоём закрытом хранилище, видишь их только ты. До 20 МБ на файл.</p>
     <form class="matform" id="mat-form">
       <input type="file" id="m-file" aria-label="Файл">
       <div class="line">
@@ -478,7 +478,7 @@ function moveGroup(id,dir){
 function isOpen(id){try{const v=localStorage.getItem("fopen_"+id);if(v!==null)return v==="1"}catch{}return!FOCUS_CLOSED_DEFAULT.includes(id)}
 function renderFocus(){
   const box=document.getElementById("focus");box.replaceChildren();
-  if(!S.loaded.tasks){box.append(el("div",{class:"empty"},"Загружаю задачи…"));return}
+  if(!S.loaded.tasks){box.append(el("div",{class:"empty"},S.needLogin?"Войди (кнопка «Войти» справа вверху), чтобы увидеть свои задачи.":"Загружаю задачи…"));return}
   const oq=Object.values((typeof GH!=="undefined"&&GH.data&&GH.data.questions)||{}).filter(q=>q.status!=="answered").length;
   if(oq)box.append(el("button",{class:"qbanner",type:"button",onclick:()=>selectTab("questions")},el("span",{class:"badge"},oq),"Вопросы от Claude ждут ответа — для практики, темы и постов"));
   const soon=addDays(TODAY,10);
@@ -1002,18 +1002,23 @@ document.getElementById("s-form").addEventListener("submit",async e=>{
   const email=document.getElementById("s-email").value.trim();if(!email)return;
   const msg=document.getElementById("s-msg");msg.textContent="Отправляю письмо…";
   const{error}=await SB.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
-  msg.textContent=error?("Не получилось: "+(error.message||"попробуй позже")):"Готово! Открой письмо от Supabase на этом устройстве и нажми ссылку — вход произойдёт автоматически.";
+  msg.textContent=error?("Не получилось: "+(error.message||"попробуй позже")):"Готово! Открой письмо от Supabase и открой ссылку именно в этом браузере. Если почта открывает другой браузер — скопируй ссылку и вставь её в адресную строку здесь.";
 });
 document.getElementById("s-logout").onclick=async()=>{await SB.auth.signOut();sdlg.close();location.reload()};
 
 async function onSession(session){
   if(session&&session.user){
     const first=GH.uid!==session.user.id;
-    GH.uid=session.user.id;GH.email=session.user.email||"";renderAuth();
+    GH.uid=session.user.id;GH.email=session.user.email||"";S.needLogin=false;renderAuth();
     if(first)await loadData();
   }else{
-    GH.uid=null;GH.data=null;S.db=null;renderAuth();
-    status("Чтобы увидеть свои данные, нажми «Войти» справа вверху и введи свой email. На каждом устройстве это нужно сделать один раз.");setSync("");
+    GH.uid=null;GH.data=null;S.db=null;S.needLogin=true;renderAuth();renderAll();
+    const h=new URLSearchParams(location.hash.slice(1));
+    if(h.get("error_code")||h.get("error")){
+      status("Ссылка для входа уже использована или устарела. Нажми «Войти» и запроси новую. Открой письмо и ссылку в этом же браузере.");
+      history.replaceState(null,"",location.pathname);
+    }else status("Чтобы увидеть свои данные, нажми «Войти» справа вверху и введи свой email. На каждом устройстве и в каждом браузере это нужно сделать один раз.");
+    setSync("");
   }
 }
 SB.auth.onAuthStateChange((_ev,session)=>{setTimeout(()=>onSession(session),0)});
