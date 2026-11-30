@@ -69,7 +69,7 @@ function renderDiary(){
   const fb=document.getElementById("diary-filter");fb.replaceChildren();
   for(const[k,l]of DFILTERS)fb.append(el("button",{type:"button","aria-pressed":String(diaryFilter===k),onclick:()=>{diaryFilter=k;renderDiary()}},l));
   const box=document.getElementById("diary");box.replaceChildren();
-  if(!GH.data){box.append(el("div",{class:"empty"},"Данные появятся после подключения ключа."));return}
+  if(!GH.data){box.append(el("div",{class:"empty"},"Данные появятся после входа."));return}
   let es=arr("entries").sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.ts||0)-(a.ts||0));
   if(diaryFilter!=="all")es=es.filter(e=>diaryFilter==="thesis"?!!e.thesis:!!e[diaryFilter]);
   if(!es.length){box.append(el("div",{class:"empty"},diaryFilter==="all"?"Записей пока нет. Нажми «+ Новая запись» после рабочего дня, воркшопа или встречи — 3–5 минут хватит.":"Нет записей с этой отметкой."));return}
@@ -91,7 +91,7 @@ function renderQuestions(){
   const qs=arr("questions").sort((a,b)=>(a.ts||0)-(b.ts||0));
   const open=qs.filter(q=>q.status!=="answered"),done=qs.filter(q=>q.status==="answered").reverse();
   const badge=document.getElementById("q-badge");badge.textContent=open.length;badge.hidden=!open.length;
-  if(!GH.data){box.append(el("div",{class:"empty"},"Вопросы появятся после подключения ключа."));return}
+  if(!GH.data){box.append(el("div",{class:"empty"},"Вопросы появятся после входа."));return}
   if(!qs.length){box.append(el("div",{class:"empty"},"Вопросов пока нет. Напиши мне «сделай разбор», и я задам новые."));return}
   if(!open.length)box.append(el("div",{class:"empty"},"На все вопросы есть ответы. Новые появятся после следующего разбора."));
   const card=(q,answered)=>{
@@ -110,7 +110,7 @@ function renderQuestions(){
 /* материалы */
 function renderMaterials(){
   const box=document.getElementById("materials");box.replaceChildren();
-  if(!GH.data){box.append(el("div",{class:"empty"},"Материалы появятся после подключения ключа."));return}
+  if(!GH.data){box.append(el("div",{class:"empty"},"Материалы появятся после входа."));return}
   const ms=arr("materials").sort((a,b)=>(b.ts||0)-(a.ts||0));
   if(!ms.length){box.append(el("div",{class:"empty"},"Пока ничего не загружено. Начни с документов по практике и PDF профиля LinkedIn."));return}
   for(const m of ms){
@@ -125,11 +125,11 @@ function renderMaterials(){
 document.getElementById("mat-form").addEventListener("submit",async e=>{
   e.preventDefault();
   const fi=document.getElementById("m-file"),f=fi.files&&fi.files[0];if(!f){toast("Сначала выбери файл");return}
-  if(!S.db){toast("Сначала подключи ключ доступа");return}
+  if(!S.db){toast("Сначала войди");return}
   if(f.size>20*1048576){toast("Файл больше 20 МБ — сожми его или раздели");return}
   const btn=document.getElementById("m-submit");btn.disabled=true;btn.textContent="Загружаю…";
   try{await uploadMaterial(f,document.getElementById("m-type").value,document.getElementById("m-note").value.trim());fi.value="";document.getElementById("m-note").value="";toast("Файл загружен")}
-  catch(err){toast(err&&err.code==="auth"?"Ключ не даёт загружать файлы — проверь доступ Contents: Read and write":"Не загрузилось, попробуй ещё раз");console.error(err)}
+  catch(err){toast("Не загрузилось: "+((err&&err.message)||"попробуй ещё раз"));console.error(err)}
   finally{btn.disabled=false;btn.textContent="Загрузить"}
 });
 
@@ -158,7 +158,7 @@ document.getElementById("add-thesis").onclick=()=>openIdea(null,"thesis");
 function renderIdeas(){
   for(const kind of["post","thesis"]){
     const box=document.getElementById("ideas-"+kind);box.replaceChildren();
-    if(!GH.data){box.append(el("div",{class:"empty"},"Появятся после подключения ключа."));continue}
+    if(!GH.data){box.append(el("div",{class:"empty"},"Появятся после входа."));continue}
     const ST=Object.fromEntries(kind==="post"?POST_ST:THESIS_ST);
     const order=(kind==="post"?POST_ST:THESIS_ST).map(x=>x[0]);
     const is=arr("ideas").filter(x=>x.kind===kind).sort((a,b)=>order.indexOf(a.status)-order.indexOf(b.status)||(a.week||"9").localeCompare(b.week||"9")||(b.ts||0)-(a.ts||0));
@@ -189,7 +189,7 @@ function openPf(p){
 document.getElementById("add-portfolio").onclick=()=>openPf(null);
 function renderPortfolio(){
   const box=document.getElementById("portfolio");box.replaceChildren();
-  if(!GH.data){box.append(el("div",{class:"empty"},"Появится после подключения ключа."));return}
+  if(!GH.data){box.append(el("div",{class:"empty"},"Появится после входа."));return}
   const ps=arr("portfolio").sort((a,b)=>(b.ts||0)-(a.ts||0));
   if(!ps.length){box.append(el("div",{class:"empty"},"Пока пусто. Отмечай в дневнике «Добавить в портфолио», и я соберу пункты."));return}
   for(const p of ps){
