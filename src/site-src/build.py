@@ -51,6 +51,7 @@ src = src[:i] + src[j:]
 k0 = src.index('/* ---------- init ---------- */')
 src = src[:k0] + sections + "\n" + store + "\n" + src[k0:]
 head = ('<!doctype html><html lang="ru"><head><meta charset="utf-8">'
+        '<script>if(location.hostname.endsWith("github.io"))location.replace("https://tracker-theta-eosin.vercel.app/"+location.hash)</script>'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
         '<meta name="apple-mobile-web-app-capable" content="yes">'
         '<meta name="apple-mobile-web-app-title" content="Учёба">'
