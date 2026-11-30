@@ -1,7 +1,7 @@
 /* ---------- дневник, вопросы, материалы, идеи, портфолио ---------- */
 const ETYPES=[["work","Работа / практика"],["workshop","Воркшоп / курс"],["study","Учёба"],["event","Мероприятие"],["other","Другое"]];
 const ETYPE=Object.fromEntries(ETYPES);
-const ASPECTS={practice:["Практика","var(--p-practice)"],thesis:["Masterarbeit","var(--p-thesis)"],linkedin:["LinkedIn","var(--p-linkedin)"],portfolio:["Портфолио","var(--p-books)"],work:["Работа","var(--p-work)"],reports:["Отчёты Stepnet","var(--p-reports)"],general:["О тебе","var(--p-other)"]};
+const ASPECTS={practice:["Практика","var(--p-practice)"],thesis:["Masterarbeit","var(--p-thesis)"],linkedin:["LinkedIn","var(--p-linkedin)"],portfolio:["Портфолио","var(--p-books)"],work:["Работа","var(--p-work)"],reports:["Отчёты STEP-NET","var(--p-reports)"],general:["О тебе","var(--p-other)"]};
 const MTYPES=[["report","Отчёт"],["practice","Практика"],["thesis","Masterarbeit"],["workshop","Воркшоп / курс"],["linkedin","LinkedIn"],["other","Другое"]];
 const MTYPE=Object.fromEntries(MTYPES);
 const POST_ST=[["idea","Идея"],["draft","Черновик"],["ready","Готов"],["published","Опубликован"]];
