@@ -90,7 +90,6 @@ function renderQuestions(){
   const box=document.getElementById("questions");box.replaceChildren();
   const qs=arr("questions").sort((a,b)=>(a.ts||0)-(b.ts||0));
   const open=qs.filter(q=>q.status!=="answered"),done=qs.filter(q=>q.status==="answered").reverse();
-  const badge=document.getElementById("q-badge");badge.textContent=open.length;badge.hidden=!open.length;
   if(!GH.data){box.append(el("div",{class:"empty"},"Вопросы появятся после входа."));return}
   if(!qs.length){box.append(el("div",{class:"empty"},"Вопросов пока нет. Напиши мне «сделай разбор», и я задам новые."));return}
   if(!open.length)box.append(el("div",{class:"empty"},"На все вопросы есть ответы. Новые появятся после следующего разбора."));
@@ -122,16 +121,27 @@ function renderMaterials(){
       el("div",{class:"ttl"},m.name),m.note?el("div",{class:"fld"},m.note):null,el("div",{class:"acts"},openB,delB)));
   }
 }
-document.getElementById("mat-form").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const fi=document.getElementById("m-file"),f=fi.files&&fi.files[0];if(!f){toast("Сначала выбери файл");return}
+async function uploadFiles(files){
   if(!S.db){toast("Сначала войди");return}
-  if(f.size>20*1048576){toast("Файл больше 20 МБ — сожми его или раздели");return}
-  const btn=document.getElementById("m-submit");btn.disabled=true;btn.textContent="Загружаю…";
-  try{await uploadMaterial(f,document.getElementById("m-type").value,document.getElementById("m-note").value.trim());fi.value="";document.getElementById("m-note").value="";toast("Файл загружен")}
-  catch(err){toast("Не загрузилось: "+((err&&err.message)||"попробуй ещё раз"));console.error(err)}
-  finally{btn.disabled=false;btn.textContent="Загрузить"}
-});
+  const list=[...files];if(!list.length){toast("Сначала выбери файл");return}
+  const btn=document.getElementById("m-submit");btn.disabled=true;
+  const type=document.getElementById("m-type").value,note=document.getElementById("m-note").value.trim();
+  let ok=0;
+  for(const f of list){
+    if(f.size>20*1048576){toast("«"+f.name+"» больше 20 МБ — пропускаю");continue}
+    btn.textContent="Загружаю "+(ok+1)+" из "+list.length+"…";
+    try{await uploadMaterial(f,type,note);ok++}catch(err){toast("«"+f.name+"» не загрузился: "+((err&&err.message)||"ошибка"));console.error(err)}
+  }
+  document.getElementById("m-file").value="";document.getElementById("m-note").value="";
+  btn.disabled=false;btn.textContent="Загрузить";
+  if(ok)toast(ok===1?"Файл загружен":"Загружено файлов: "+ok);
+}
+document.getElementById("mat-form").addEventListener("submit",e=>{e.preventDefault();uploadFiles(document.getElementById("m-file").files)});
+(()=>{const f=document.getElementById("mat-form");
+  ["dragenter","dragover"].forEach(ev=>f.addEventListener(ev,e=>{e.preventDefault();f.classList.add("drag")}));
+  ["dragleave","drop"].forEach(ev=>f.addEventListener(ev,e=>{e.preventDefault();f.classList.remove("drag")}));
+  f.addEventListener("drop",e=>{if(e.dataTransfer&&e.dataTransfer.files.length)uploadFiles(e.dataTransfer.files)});
+})();
 
 /* идеи */
 function ideaFields(kind){return kind==="post"?[
