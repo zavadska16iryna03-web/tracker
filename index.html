@@ -262,7 +262,7 @@ dialog{border-radius:24px}
 @media (max-width:720px){.hubs{grid-template-columns:1fr;padding-top:0}.hubs::before,.hubs::after{display:none}}
 
 /* дорожная карта */
-.tl{min-width:920px;display:grid;grid-template-columns:150px 1fr;row-gap:8px;font-size:.8rem;position:relative}
+.tl{min-width:1400px;display:grid;grid-template-columns:150px 1fr;row-gap:8px;font-size:.8rem;position:relative}
 .tl-lab{display:flex;align-items:center;gap:7px;font-weight:700;padding-right:8px}
 .tl-months{position:relative;height:22px}
 .tl-months span{position:absolute;top:2px;font-family:var(--f-mono);font-size:.72rem;color:var(--muted);transform:translateX(4px)}
@@ -274,6 +274,8 @@ dialog{border-radius:24px}
 .tl-seg:hover,.tl-seg:focus-visible{background:color-mix(in srgb,var(--c) 45%,var(--surface));z-index:2}
 .tl-seg.done{opacity:.45;text-decoration:line-through}
 .tl-now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--bad);border-radius:1px;pointer-events:none;z-index:3}
+.tl-out{position:absolute;height:20px;font:600 .7rem/20px var(--f-body);color:var(--fg);white-space:nowrap;cursor:pointer;background:none;border:0;padding:0 4px}
+.tl-out:hover{text-decoration:underline}
 .tl-empty{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.72rem}
 
 /* отчёт */
@@ -353,10 +355,6 @@ dialog{border-radius:24px}
     <div class="fgroups" id="focus"><div class="empty">Загружаю задачи…</div></div>
   </section>
 
-  <section class="panel">
-    <div class="panel-head"><h2>Дорожная карта</h2><span class="muted" style="font-size:.85rem">до конца августа · нажми на полоску, чтобы открыть задачу</span></div>
-    <div class="tl-scroll"><div class="tl" id="timeline"></div></div>
-  </section>
 
   <nav class="map" id="map" aria-label="Карта разделов"></nav>
 
@@ -458,6 +456,10 @@ dialog{border-radius:24px}
     <div class="panel-head" style="margin-top:12px"><h2>Кейсы и достижения</h2><button class="btn small ghost" type="button" id="add-portfolio">+ Добавить</button></div>
     <p class="lead">Проекты, которыми можно гордиться. Из них соберём кейсы для портфолио и разделы «Опыт» и «Избранное» в LinkedIn.</p>
     <div id="portfolio"></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Дорожная карта</h2><span class="muted" style="font-size:.85rem">до конца августа · нажми на полоску, чтобы открыть задачу</span></div>
+    <div class="tl-scroll"><div class="tl" id="timeline"></div></div>
   </section>
 </div>
 
@@ -683,22 +685,26 @@ function renderTimeline(){
     {name:"Книги",c:"var(--p-books)",items:S.books.filter(b=>b.readStart).map(b=>({title:"Книга "+b.n+(b.title?": "+b.title:""),start:b.readStart,due:b.reviewEnd||b.readEnd,status:b.read&&b.review?"done":"todo",_book:true}))},
     {name:"LinkedIn",c:"var(--p-linkedin)",items:S.tasks.filter(t=>t.project==="linkedin")},
   ];
+  const TRACK_PX=1250,dayPx=TRACK_PX/span;
   for(const r of rows){
     const items=r.items.filter(t=>t.start||t.due).map(t=>({t,st:t.start||t.due,en:t.due||t.start})).filter(x=>x.en>=A&&x.st<=B).sort((a,b)=>a.st.localeCompare(b.st));
-    const lanes=[];for(const it of items){let i=lanes.findIndex(end=>end<it.st);if(i<0){i=lanes.length;lanes.push(it.en)}else lanes[i]=it.en;it.lane=i}
+    for(const it of items){const barPx=(diff(it.st<A?A:it.st,it.en)+1)*dayPx,labPx=it.t.title.length*6.4+16;it.inside=barPx>=labPx;it.occ=it.inside?it.en:addDays(it.st<A?A:it.st,Math.ceil((barPx+labPx+6)/dayPx))}
+    const lanes=[];for(const it of items){let i=lanes.findIndex(end=>end<it.st);if(i<0){i=lanes.length;lanes.push(it.occ)}else lanes[i]=it.occ;it.lane=i}
     const n=Math.max(1,lanes.length);
     const track=el("div",{class:"tl-track",style:"--c:"+r.c+";height:"+(n*24+4)+"px"});
     for(const g of grid)track.append(el("span",{class:"tl-grid",style:"left:"+g+"%"}));
     for(const it of items){
       const l=pos(it.st),w=Math.max(1.2,pos(addDays(it.en,1))-l);
-      const bt=el("button",{type:"button",class:"tl-seg"+(it.t.status==="done"?" done":""),style:"left:"+l+"%;width:"+w+"%;top:"+(2+it.lane*24)+"px",title:it.t.title+" · "+range(it.t)},el("span",{},it.t.title));
-      bt.onclick=()=>it.t._book?selectTab("books"):openTask(it.t);
-      track.append(bt);
+      const open=()=>it.t._book?selectTab("books"):openTask(it.t);
+      const bt=el("button",{type:"button",class:"tl-seg"+(it.t.status==="done"?" done":""),style:"left:"+l+"%;width:"+w+"%;top:"+(2+it.lane*24)+"px",title:it.t.title+" · "+range(it.t),"aria-label":it.t.title+" · "+range(it.t)},it.inside?el("span",{},it.t.title):null);
+      bt.onclick=open;track.append(bt);
+      if(!it.inside){const ob=el("button",{type:"button",class:"tl-out"+(it.t.status==="done"?" done":""),style:"left:calc("+(l+w)+"% + 2px);top:"+(2+it.lane*24)+"px",tabindex:"-1"},it.t.title);ob.onclick=open;track.append(ob)}
     }
     if(!items.length)track.append(el("span",{class:"tl-empty"},S.loaded.tasks?"нет задач с датами":(S.needLogin?"войди, чтобы увидеть":"загружаю…")));
     track.append(el("span",{class:"tl-now",style:"left:"+nowX+"%"}));
     box.append(el("div",{class:"tl-lab"},el("span",{class:"dot",style:"--c:"+r.c}),r.name),track);
   }
+  const sc=box.parentElement;if(sc&&!sc.dataset.scrolled){requestAnimationFrame(()=>{sc.scrollLeft=Math.max(0,150+TRACK_PX*nowX/100-120);sc.dataset.scrolled="1"})}
 }
 
 function renderProjects(boxId,ids){
