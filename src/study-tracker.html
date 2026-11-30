@@ -92,7 +92,7 @@ section.panel{background:var(--surface);border:1px solid var(--line);border-radi
 .empty{color:var(--muted);font-size:.9rem;padding:6px 0}
 
 /* timeline */
-.tl-scroll{overflow-x:auto}
+.tl-scroll{overflow-x:auto;overflow-y:hidden}
 .tl{min-width:620px;position:relative;display:grid;grid-template-columns:120px 1fr;row-gap:8px;font-size:.82rem}
 .tl .lab{font-weight:600;display:flex;align-items:center;gap:7px;padding-right:8px}
 .tl .track{position:relative;height:22px;background:var(--sunk);border-radius:6px}
@@ -262,7 +262,7 @@ dialog{border-radius:24px}
 
 /* дорожная карта */
 .tl{min-width:1400px;display:grid;grid-template-columns:150px 1fr;row-gap:8px;font-size:.8rem;position:relative}
-.tl-lab{display:flex;align-items:center;gap:7px;font-weight:700;padding-right:8px}
+.tl-lab{display:flex;align-items:center;gap:7px;font-weight:700;padding-right:8px;position:sticky;left:0;z-index:5;background:var(--surface)}
 .tl-months{position:relative;height:22px}
 .tl-months span{position:absolute;top:2px;font-family:var(--f-mono);font-size:.72rem;color:var(--muted);transform:translateX(4px)}
 .tl-months .tl-today{color:var(--bad);font-weight:700;transform:translateX(-50%);background:var(--surface);padding:0 5px;border-radius:6px;top:0}
