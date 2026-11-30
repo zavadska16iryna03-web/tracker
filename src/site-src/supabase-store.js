@@ -116,18 +116,23 @@ document.getElementById("s-form").addEventListener("submit",async e=>{
   const email=document.getElementById("s-email").value.trim();if(!email)return;
   const msg=document.getElementById("s-msg");msg.textContent="Отправляю письмо…";
   const{error}=await SB.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
-  msg.textContent=error?("Не получилось: "+(error.message||"попробуй позже")):"Готово! Открой письмо от Supabase на этом устройстве и нажми ссылку — вход произойдёт автоматически.";
+  msg.textContent=error?("Не получилось: "+(error.message||"попробуй позже")):"Готово! Открой письмо от Supabase и открой ссылку именно в этом браузере. Если почта открывает другой браузер — скопируй ссылку и вставь её в адресную строку здесь.";
 });
 document.getElementById("s-logout").onclick=async()=>{await SB.auth.signOut();sdlg.close();location.reload()};
 
 async function onSession(session){
   if(session&&session.user){
     const first=GH.uid!==session.user.id;
-    GH.uid=session.user.id;GH.email=session.user.email||"";renderAuth();
+    GH.uid=session.user.id;GH.email=session.user.email||"";S.needLogin=false;renderAuth();
     if(first)await loadData();
   }else{
-    GH.uid=null;GH.data=null;S.db=null;renderAuth();
-    status("Чтобы увидеть свои данные, нажми «Войти» справа вверху и введи свой email. На каждом устройстве это нужно сделать один раз.");setSync("");
+    GH.uid=null;GH.data=null;S.db=null;S.needLogin=true;renderAuth();renderAll();
+    const h=new URLSearchParams(location.hash.slice(1));
+    if(h.get("error_code")||h.get("error")){
+      status("Ссылка для входа уже использована или устарела. Нажми «Войти» и запроси новую. Открой письмо и ссылку в этом же браузере.");
+      history.replaceState(null,"",location.pathname);
+    }else status("Чтобы увидеть свои данные, нажми «Войти» справа вверху и введи свой email. На каждом устройстве и в каждом браузере это нужно сделать один раз.");
+    setSync("");
   }
 }
 SB.auth.onAuthStateChange((_ev,session)=>{setTimeout(()=>onSession(session),0)});
