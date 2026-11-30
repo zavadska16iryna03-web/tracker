@@ -123,13 +123,33 @@ function renderAuth(){
 document.getElementById("open-settings").onclick=()=>{renderAuth();document.getElementById("s-msg").textContent="";sdlg.showModal()};
 document.getElementById("s-cancel").onclick=()=>sdlg.close();
 document.getElementById("s-cancel2").onclick=()=>sdlg.close();
+const redirectURL=()=>location.origin+location.pathname;
 document.getElementById("s-form").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const email=document.getElementById("s-email").value.trim();if(!email)return;
-  const msg=document.getElementById("s-msg");msg.textContent="Отправляю письмо…";
-  const{error}=await SB.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
-  msg.textContent=error?("Не получилось: "+(error.message||"попробуй позже")):"Готово! Открой письмо от Supabase и открой ссылку именно в этом браузере. Если почта открывает другой браузер — скопируй ссылку и вставь её в адресную строку здесь.";
+  e.preventDefault();if(GH.uid)return;
+  const email=document.getElementById("s-email").value.trim(),pass=document.getElementById("s-pass").value;
+  const msg=document.getElementById("s-msg");
+  if(!email){msg.textContent="Впиши email.";return}
+  if(!pass){msg.textContent="Впиши пароль. Если его ещё нет — нажми «Прислать ссылку на почту», войди по ней и задай пароль в «Аккаунте».";return}
+  msg.textContent="Вхожу…";
+  const{error}=await SB.auth.signInWithPassword({email,password:pass});
+  if(error){msg.textContent=/invalid/i.test(error.message||"")?"Email или пароль не подходят. Если пароль ещё не задан — войди по ссылке на почту и задай его в «Аккаунте».":"Не получилось: "+error.message;return}
+  msg.textContent="";sdlg.close();
 });
+document.getElementById("s-magic").onclick=async()=>{
+  const email=document.getElementById("s-email").value.trim(),msg=document.getElementById("s-msg");
+  if(!email){msg.textContent="Сначала впиши email.";return}
+  msg.textContent="Отправляю письмо…";
+  const{error}=await SB.auth.signInWithOtp({email,options:{emailRedirectTo:redirectURL(),shouldCreateUser:false}});
+  msg.textContent=error?("Не получилось: "+(error.message||"попробуй позже")):"Письмо отправлено. Открой ссылку в этом же браузере, потом в «Аккаунте» задай пароль — и письма больше не понадобятся.";
+};
+document.getElementById("s-setpass").onclick=async()=>{
+  const v=document.getElementById("s-newpass").value,msg=document.getElementById("s-msg2");
+  if(v.length<8){msg.textContent="Пароль слишком короткий — нужно минимум 8 символов.";return}
+  msg.textContent="Сохраняю…";
+  const{error}=await SB.auth.updateUser({password:v});
+  msg.textContent=error?("Не получилось: "+error.message):"Пароль сохранён ✓ Теперь на других устройствах входи с email и паролем.";
+  if(!error)document.getElementById("s-newpass").value="";
+};
 document.getElementById("s-logout").onclick=async()=>{await SB.auth.signOut();sdlg.close();location.reload()};
 
 async function onSession(session){
@@ -143,7 +163,7 @@ async function onSession(session){
     if(h.get("error_code")||h.get("error")){
       status("Ссылка для входа уже использована или устарела. Нажми «Войти» и запроси новую. Открой письмо и ссылку в этом же браузере.");
       history.replaceState(null,"",location.pathname);
-    }else status("Чтобы увидеть свои данные, нажми «Войти» справа вверху и введи свой email. На каждом устройстве и в каждом браузере это нужно сделать один раз.");
+    }else status("Чтобы увидеть свои данные, нажми «Войти» справа вверху: email и пароль. На каждом устройстве это нужно сделать один раз.");
     setSync("");
   }
 }
