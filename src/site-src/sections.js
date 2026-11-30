@@ -245,4 +245,34 @@ function renderReport(){
       el("div",{class:"ttl"},r.title),r.note?el("div",{class:"fld"},r.note):null,qlist,txt));
   }
 }
-function renderExtra(){renderReport();renderDiary();renderQuestions();renderMaterials();renderIdeas();renderPortfolio()}
+/* мой бренд */
+const BRAND_FIELDS=[
+  {key:"headline",label:"Заголовок для LinkedIn",hint:"одна строка"},
+  {key:"about",label:"Обо мне",type:"textarea"},
+  {key:"usp",label:"Моё УТП (USP)",type:"textarea"},
+  {key:"positioning",label:"Варианты позиционирования",hint:"по строке на вариант",type:"textarea"},
+  {key:"audience",label:"Для кого я",hint:"по строке",type:"textarea"},
+  {key:"pillars",label:"Темы для LinkedIn",hint:"по строке на тему",type:"textarea"},
+  {key:"status",label:"Статус",type:"select",options:[["draft","Черновик — уточняем"],["final","Утверждено"]]},
+];
+function brandData(){return(GH.data&&GH.data.brand&&GH.data.brand.main)||null}
+document.getElementById("edit-brand").onclick=()=>{
+  if(!GH.data){toast("Сначала войди");return}
+  const b=brandData()||{status:"draft"};
+  openForm("Мой бренд",BRAND_FIELDS,b,v=>write(db=>db.doc("brand/main").set({...b,...v,updated:TODAY}),"Сохранено"),null);
+};
+function lines(x){return(x||"").split("\n").map(s=>s.replace(/^[-•\s]+/,"").trim()).filter(Boolean)}
+function renderBrand(){
+  const box=document.getElementById("brand");if(!box)return;box.replaceChildren();
+  if(!GH.data){box.append(el("div",{class:"empty"},"Появится после входа."));return}
+  const b=brandData();
+  if(!b){box.append(el("div",{class:"empty"},"Пока пусто. Попроси Claude набросать «Обо мне» и USP."));return}
+  const list=(title,arr)=>arr.length?el("div",{},el("b",{class:"label"},title),el("ul",{},...arr.map(x=>el("li",{},x)))):null;
+  box.append(el("div",{class:"brand"},
+    el("div",{class:"head"},el("span",{class:"pill "+(b.status==="final"?"now":"soon")},b.status==="final"?"Утверждено":"Черновик — уточняем"),b.by==="claude"?el("span",{class:"pill"},"от Claude"):null),
+    b.headline?el("div",{class:"headline"},b.headline):null,
+    b.usp?el("div",{class:"usp"},el("b",{class:"label",style:"display:block"},"Моё УТП"),b.usp):null,
+    b.about?fld("Обо мне",b.about):null,
+    el("div",{class:"cols"},list("Варианты позиционирования",lines(b.positioning)),list("Для кого я",lines(b.audience)),list("Темы для LinkedIn",lines(b.pillars)))));
+}
+function renderExtra(){renderBrand();renderReport();renderDiary();renderQuestions();renderMaterials();renderIdeas();renderPortfolio()}
