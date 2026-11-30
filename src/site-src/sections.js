@@ -24,6 +24,7 @@ function openForm(title,fields,values,onSave,onDelete){
     else if(f.type==="select"){input=el("select",{id});for(const[v,l]of f.options)input.append(el("option",{value:v},l))}
     else input=el("input",{id,type:f.type||"text",placeholder:f.ph||""});
     input.value=values[f.key]??(f.def??"");
+    if(f.type==="select"&&!input.value)input.value=f.options[0][0];
     box.append(el("label",{},el("span",{},f.label,f.hint?el("span",{class:"hint"}," — "+f.hint):null),input));
   }
   const del=document.getElementById("g-del");del.hidden=!onDelete;del.textContent="Удалить";del.className="btn ghost small";del.dataset.armed="";
