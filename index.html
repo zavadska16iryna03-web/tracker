@@ -148,6 +148,22 @@ dialog textarea{min-height:80px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .actions .spacer{flex:1}
+.fgroups{display:flex;flex-direction:column;gap:8px}
+.fgroup{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:var(--r);background:var(--bg)}
+.fgroup summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;flex-wrap:wrap}
+.fgroup summary::-webkit-details-marker{display:none}
+.fgroup .chev{display:inline-block;width:12px;font-weight:700;color:var(--muted)}
+.fgroup[open] .chev{transform:rotate(90deg)}
+.fgroup .gname{font-family:var(--f-display);font-weight:700}
+.fgroup .ghint{font-size:.78rem;color:var(--muted)}
+.fgroup .spacer{flex:1}
+.fgroup .body{padding:0 12px 8px;display:flex;flex-direction:column}
+.fgroup .body .linkbtn{align-self:flex-start}
+.ord{display:flex;gap:4px}
+.ord button{border:1px solid var(--line);background:var(--surface);border-radius:6px;width:28px;height:28px;padding:0;color:var(--muted);font-weight:700}
+.ord button:disabled{opacity:.35;cursor:default}
+.qbanner{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:var(--r);padding:10px 12px;font-weight:600;text-align:left}
+@media (prefers-reduced-motion:no-preference){.fgroup .chev{transition:transform .15s}}
 .lead{margin:0;color:var(--muted);font-size:.9rem;max-width:65ch}
 .badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:.7rem;font-weight:700;margin-left:4px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -200,9 +216,9 @@ dialog textarea{min-height:80px;resize:vertical}
   <section class="panel">
     <div class="panel-head">
       <h2>Сейчас в фокусе</h2>
-      <span class="muted" style="font-size:.85rem">идёт сейчас, просрочено или срок в ближайшие 10 дней</span>
+      <span class="muted" style="font-size:.85rem">по блокам, по приоритету · ↑↓ меняют порядок · срок в ближайшие 10 дней</span>
     </div>
-    <div class="list" id="focus"><div class="empty">Загружаю задачи…</div></div>
+    <div class="fgroups" id="focus"><div class="empty">Загружаю задачи…</div></div>
   </section>
 
   <section class="panel">
@@ -434,27 +450,74 @@ function renderDeadlines(){
   }
 }
 
+const FOCUS_GROUPS=[
+  {id:"work",name:"Работа",c:"var(--p-work)",projects:["work","reports"],hint:"включая отчёты STEP-NET"},
+  {id:"practice",name:"Отчёт по практике",c:"var(--p-practice)",projects:["practice"]},
+  {id:"thesis",name:"Masterarbeit",c:"var(--p-thesis)",projects:["thesis"]},
+  {id:"books",name:"Книги",c:"var(--p-books)",projects:[]},
+  {id:"linkedin",name:"LinkedIn",c:"var(--p-linkedin)",projects:["linkedin"]},
+  {id:"other",name:"Входящие",c:"var(--p-other)",projects:["other"]},
+];
+const FOCUS_CLOSED_DEFAULT=["linkedin","other"];
+function focusOrder(){
+  const saved=(typeof GH!=="undefined"&&GH.data&&GH.data.meta&&GH.data.meta.focus&&GH.data.meta.focus.order)||[];
+  const ids=FOCUS_GROUPS.map(g=>g.id);
+  return[...saved.filter(x=>ids.includes(x)),...ids.filter(x=>!saved.includes(x))];
+}
+function moveGroup(id,dir){
+  const o=focusOrder();const i=o.indexOf(id),j=i+dir;if(j<0||j>=o.length)return;
+  [o[i],o[j]]=[o[j],o[i]];
+  write(db=>db.doc("meta/focus").set({order:o}),"Порядок сохранён");
+}
+function isOpen(id){try{const v=localStorage.getItem("fopen_"+id);if(v!==null)return v==="1"}catch{}return!FOCUS_CLOSED_DEFAULT.includes(id)}
 function renderFocus(){
   const box=document.getElementById("focus");box.replaceChildren();
   if(!S.loaded.tasks){box.append(el("div",{class:"empty"},"Загружаю задачи…"));return}
-  const soon=addDays(TODAY,10);
-  const ts=S.tasks.filter(t=>t.status!=="done"&&t.project!=="other"&&((t.start&&t.start<=TODAY)||(t.due&&t.due<=soon))).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
-  for(const t of ts)box.append(taskRow(t,true));
-  const cur=S.books.find(b=>!(b.read&&b.review)&&b.readStart&&b.readStart<=TODAY);
-  if(cur){
-    const stage=!cur.read?"читаю до "+fmt(cur.readEnd):"рецензия до "+fmt(cur.reviewEnd);
-    box.append(el("div",{class:"row"},el("span",{class:"dot",style:"--c:var(--p-books);margin:7px 6px"}),
-      el("div",{class:"t",onclick:()=>selectTab("books")},el("div",{class:"title"},"Книга "+cur.n+(cur.title?": "+cur.title:"")),
-        el("div",{class:"meta"},el("span",{class:"pill proj",style:"--c:var(--p-books)"},"Книги"),el("span",{class:"mono"},stage))),el("span")));
-  }
-  const li=S.liDays[TODAY.slice(0,7)]||{};
-  const liDone=!!li[TODAY.slice(8)];
-  const cb=el("input",{type:"checkbox",class:"chk",style:"--c:var(--p-linkedin)","aria-label":"LinkedIn 15 минут сегодня"});cb.checked=liDone;
-  cb.addEventListener("change",()=>toggleLiDay(TODAY,cb.checked));
-  box.append(el("div",{class:"row"+(liDone?" done":"")},cb,el("div",{class:"t",onclick:()=>selectTab("linkedin")},el("div",{class:"title"},"LinkedIn — 15 минут сегодня"),el("div",{class:"meta"},el("span",{class:"pill proj",style:"--c:var(--p-linkedin)"},"Каждый день"))),el("span")));
   const oq=Object.values((typeof GH!=="undefined"&&GH.data&&GH.data.questions)||{}).filter(q=>q.status!=="answered").length;
-  if(oq)box.append(el("div",{class:"row"},el("span",{class:"dot",style:"--c:var(--bad);margin:7px 6px"}),el("div",{class:"t",onclick:()=>selectTab("questions")},el("div",{class:"title"},"Ответить на вопросы Claude: "+oq),el("div",{class:"meta"},el("span",{class:"pill proj",style:"--c:var(--p-other)"},"для практики, темы и постов"))),el("span")));
-  if(!ts.length&&!cur)box.prepend(el("div",{class:"empty"},"Срочного нет. Загляни в «План», чтобы выбрать следующий шаг."));
+  if(oq)box.append(el("button",{class:"qbanner",type:"button",onclick:()=>selectTab("questions")},el("span",{class:"badge"},oq),"Вопросы от Claude ждут ответа — для практики, темы и постов"));
+  const soon=addDays(TODAY,10);
+  const byDue=(a,b)=>(a.due||"9999").localeCompare(b.due||"9999");
+  const order=focusOrder();
+  order.forEach((gid,idx)=>{
+    const g=FOCUS_GROUPS.find(x=>x.id===gid);
+    const all=S.tasks.filter(t=>g.projects.includes(t.project||"other")&&t.status!=="done");
+    const focus=g.id==="other"?all.slice().sort(byDue):all.filter(t=>(t.start&&t.start<=TODAY)||(t.due&&t.due<=soon)).sort(byDue);
+    const late=focus.filter(t=>t.due&&t.due<TODAY).length;
+    const body=el("div",{class:"body"});
+    for(const t of focus)body.append(taskRow(t,g.projects.length>1));
+    let extra=0;
+    if(g.id==="books"){
+      const cur=S.books.find(b=>!(b.read&&b.review)&&b.readStart&&b.readStart<=TODAY);
+      const next=S.books.filter(b=>!(b.read&&b.review)).sort((a,b)=>(a.readStart||"").localeCompare(b.readStart||""))[0];
+      const bk=cur||next;
+      if(bk){extra=cur?1:0;
+        const stage=cur?(!cur.read?"читаю до "+fmt(cur.readEnd):"рецензия до "+fmt(cur.reviewEnd)):"начать "+fmt(bk.readStart);
+        body.append(el("div",{class:"row"},el("span",{class:"dot",style:"--c:var(--p-books);margin:7px 6px"}),
+          el("div",{class:"t",onclick:()=>selectTab("books")},el("div",{class:"title"},"Книга "+bk.n+(bk.title?": "+bk.title:"")),el("div",{class:"meta"},el("span",{class:"mono"},stage))),el("span")));}
+    }
+    if(g.id==="linkedin"){
+      const li=S.liDays[TODAY.slice(0,7)]||{};const liDone=!!li[TODAY.slice(8)];extra=liDone?0:1;
+      const cb=el("input",{type:"checkbox",class:"chk",style:"--c:var(--p-linkedin)","aria-label":"LinkedIn 15 минут сегодня"});cb.checked=liDone;
+      cb.addEventListener("change",()=>toggleLiDay(TODAY,cb.checked));
+      body.append(el("div",{class:"row"+(liDone?" done":"")},cb,el("div",{class:"t",onclick:()=>selectTab("linkedin")},el("div",{class:"title"},"15 минут сегодня"),el("div",{class:"meta"},el("span",{class:"mono"},"каждый день"))),el("span")));
+    }
+    if(!focus.length&&!extra&&g.id!=="books"&&g.id!=="linkedin"){
+      const nx=all.filter(t=>t.start||t.due).sort((a,b)=>(a.start||a.due).localeCompare(b.start||b.due))[0];
+      body.append(el("div",{class:"empty"},nx?"Срочного нет. Дальше: «"+nx.title+"» с "+fmt(nx.start||nx.due)+".":"Задач нет."));
+    }
+    if(g.id!=="books")body.append(el("button",{class:"linkbtn",type:"button",onclick:()=>{selectTab("plan");document.getElementById("tab-plan").scrollIntoView({behavior:"smooth"})}},"Все задачи блока →"));
+    const up=el("button",{type:"button","aria-label":"Выше по приоритету",disabled:idx===0},"↑"),down=el("button",{type:"button","aria-label":"Ниже по приоритету",disabled:idx===order.length-1},"↓");
+    up.onclick=e=>{e.preventDefault();e.stopPropagation();moveGroup(g.id,-1)};down.onclick=e=>{e.preventDefault();e.stopPropagation();moveGroup(g.id,1)};
+    const cnt=focus.length+extra;
+    const det=el("details",{class:"fgroup",style:"--c:"+g.c},
+      el("summary",{},el("span",{class:"chev"},"›"),el("span",{class:"dot"}),el("span",{class:"gname"},g.name),
+        g.hint?el("span",{class:"ghint"},g.hint):null,
+        el("span",{class:"pill"},cnt?cnt+" в фокусе":"спокойно"),late?el("span",{class:"pill late"},late+" просрочено"):null,
+        el("span",{class:"spacer"}),el("span",{class:"ord"},up,down)),body);
+    det.open=isOpen(g.id);
+    det.addEventListener("toggle",()=>{try{localStorage.setItem("fopen_"+g.id,det.open?"1":"0")}catch{}});
+    box.append(det);
+  });
 }
 
 function renderTimeline(){
