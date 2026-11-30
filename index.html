@@ -1,0 +1,670 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Учёба"><meta name="robots" content="noindex"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style><title>Учёба и карьера 2026–27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single column workbook — focus strip, semester timeline, then tabbed sections (plan, books, LinkedIn, journal) */
+:root{
+  --bg:#F3F5F8; --surface:#FFFFFF; --sunk:#E8ECF2; --line:#D6DCE5;
+  --fg:#18202C; --muted:#5D6878; --accent:#2B4FD8; --accent-ink:#FFFFFF;
+  --p-reports:#2B4FD8; --p-practice:#0E8F7E; --p-thesis:#8247C9; --p-books:#C9721F; --p-linkedin:#1F7FA8; --p-other:#6B7585;
+  --ok:#1E8E4E; --warn:#B7791F; --bad:#C9362B;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10141B; --surface:#181E28; --sunk:#202835; --line:#2C3544;
+  --fg:#E6EAF1; --muted:#97A2B3; --accent:#7D96FF; --accent-ink:#0D1220;
+  --p-reports:#7D96FF; --p-practice:#3CC2AE; --p-thesis:#B58AF0; --p-books:#EBA45A; --p-linkedin:#5BB7DE; --p-other:#97A2B3;
+  --ok:#4CC47F; --warn:#E2AE55; --bad:#F07368; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10141B; --surface:#181E28; --sunk:#202835; --line:#2C3544;
+  --fg:#E6EAF1; --muted:#97A2B3; --accent:#7D96FF; --accent-ink:#0D1220;
+  --p-reports:#7D96FF; --p-practice:#3CC2AE; --p-thesis:#B58AF0; --p-books:#EBA45A; --p-linkedin:#5BB7DE; --p-other:#97A2B3;
+  --ok:#4CC47F; --warn:#E2AE55; --bad:#F07368; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding-block:20px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800}
+h2{font-size:1.2rem;font-weight:700}
+h3{font-size:1rem;font-weight:700}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.82rem}
+.muted{color:var(--muted)}
+.label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.today{font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
+.banner{background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;font-size:.9rem}
+
+/* deadlines */
+.deadlines{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.dl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dl .name{font-weight:600;font-size:.88rem;display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--c)}
+.dl .days{font-family:var(--f-display);font-weight:800;font-size:1.5rem;line-height:1}
+.dl .days small{font-size:.8rem;font-weight:600;color:var(--muted)}
+.bar{height:5px;background:var(--sunk);border-radius:3px;overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--c);border-radius:3px}
+
+/* capture */
+.capture{display:flex;gap:8px}
+.capture input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:11px 14px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:10px 16px;font-weight:600;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.small{padding:6px 11px;font-size:.85rem}
+.btn.danger{background:var(--bad);color:#fff}
+.linkbtn{background:none;border:0;color:var(--accent);padding:4px 0;font-weight:600;font-size:.88rem}
+
+/* focus */
+section.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.list{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .t{min-width:0;cursor:pointer}
+.row .t .title{font-weight:500;overflow-wrap:anywhere}
+.row.done .title{text-decoration:line-through;color:var(--muted)}
+.row .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px;font-size:.8rem;color:var(--muted)}
+.row .note{font-size:.84rem;color:var(--muted);margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere}
+.chk{appearance:none;width:22px;height:22px;border:2px solid var(--line);border-radius:6px;margin:1px 0 0;display:grid;place-items:center;background:var(--surface);cursor:pointer}
+.chk:checked{background:var(--c,var(--accent));border-color:var(--c,var(--accent))}
+.chk:checked::after{content:"";width:6px;height:11px;border:solid var(--accent-ink);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:99px;font-size:.74rem;font-weight:600;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.pill.late{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.pill.soon{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.pill.now{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pill.proj{background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.empty{color:var(--muted);font-size:.9rem;padding:6px 0}
+
+/* timeline */
+.tl-scroll{overflow-x:auto}
+.tl{min-width:620px;position:relative;display:grid;grid-template-columns:120px 1fr;row-gap:8px;font-size:.82rem}
+.tl .lab{font-weight:600;display:flex;align-items:center;gap:7px;padding-right:8px}
+.tl .track{position:relative;height:22px;background:var(--sunk);border-radius:6px}
+.tl .seg{position:absolute;top:3px;bottom:3px;border-radius:4px;background:var(--c);opacity:.9;min-width:4px}
+.tl .seg.done{opacity:.35}
+.tl .months{position:relative;height:18px}
+.tl .months span{position:absolute;top:0;font-family:var(--f-mono);font-size:.72rem;color:var(--muted);transform:translateX(2px)}
+.tl .now-line{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg);border-radius:1px;pointer-events:none}
+.tl .gridline{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+
+/* tabs */
+.tabs{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:11px;overflow-x:auto}
+.tabs button{flex:1;border:0;background:transparent;padding:9px 12px;border-radius:8px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
+
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.proj{border-left:4px solid var(--c)}
+.proj .sub{font-size:.85rem;color:var(--muted)}
+.prog{display:flex;align-items:center;gap:10px}
+.prog .bar{flex:1}
+
+/* books */
+.book{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.book:first-child{border-top:0}
+.book .num{font-family:var(--f-display);font-weight:800;font-size:1.2rem;color:var(--p-books)}
+.book .fields{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
+.book input[type=text]{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:.9rem}
+.book .checks{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:.85rem}
+.book .checks label{display:flex;gap:7px;align-items:center;cursor:pointer}
+.book.current{background:color-mix(in srgb,var(--p-books) 7%,transparent);border-radius:8px;padding-inline:8px;margin-inline:-8px}
+@media (max-width:520px){.book .fields{grid-template-columns:1fr}}
+
+/* linkedin */
+.routine{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.routine div{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:.88rem}
+.routine b{display:block;font-family:var(--f-mono);font-size:.78rem;color:var(--p-linkedin);margin-bottom:2px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:420px}
+.cal .wd{font-size:.7rem;text-align:center;color:var(--muted);font-weight:600}
+.cal button{aspect-ratio:1;max-width:100%;border:1px solid var(--line);background:var(--bg);border-radius:7px;font-family:var(--f-mono);font-size:.8rem;padding:0}
+.cal button.on{background:var(--p-linkedin);border-color:var(--p-linkedin);color:var(--accent-ink);font-weight:600}
+.cal button.is-today{outline:2px solid var(--fg);outline-offset:1px}
+.cal button:disabled{opacity:.35;cursor:default}
+.monthnav{display:flex;align-items:center;gap:10px}
+.weeks .row{grid-template-columns:28px 1fr}
+.weeks input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:.9rem}
+
+/* log */
+.logform{display:flex;flex-direction:column;gap:8px}
+.logform textarea{width:100%;min-height:76px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.logform .line{display:flex;gap:8px;flex-wrap:wrap}
+select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.entry{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.entry:first-child{border-top:0}
+.entry p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.entry .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);padding:0;width:min(520px,calc(100vw - 32px))}
+dialog::backdrop{background:rgb(10 14 22 / .45)}
+dialog form{padding:18px;display:flex;flex-direction:column;gap:12px}
+dialog label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600}
+dialog input,dialog textarea,dialog select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-weight:400;width:100%}
+dialog textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.actions .spacer{flex:1}
+.hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.syncrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:.88rem;z-index:20}
+@media (prefers-reduced-motion:no-preference){.tabs button,.chk{transition:background .15s,border-color .15s}}
+</style>
+
+</head><body><div class="wrap">
+  <header class="top">
+    <div>
+      <div class="label">Магистратура · карьера</div>
+      <h1>Учёба и карьера 2026–27</h1>
+    </div>
+    <div class="hdr-right"><div class="today" id="today"></div><div class="syncrow"><span id="sync" class="mono muted"></span><button class="btn ghost small" id="open-settings" type="button">Ключ доступа</button></div></div>
+  </header>
+
+  <div class="banner" id="status" hidden></div>
+
+  <div class="deadlines" id="deadlines"></div>
+
+  <form class="capture" id="capture">
+    <input id="capture-input" type="text" placeholder="Что крутится в голове? Запиши, разберёшь потом" autocomplete="off" aria-label="Быстрая запись">
+    <button class="btn" type="submit">Записать</button>
+  </form>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Сейчас в фокусе</h2>
+      <span class="muted" style="font-size:.85rem">идёт сейчас, просрочено или срок в ближайшие 10 дней</span>
+    </div>
+    <div class="list" id="focus"><div class="empty">Загружаю задачи…</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Дорожная карта: декабрь → апрель</h2></div>
+    <div class="tl-scroll"><div class="tl" id="timeline"></div></div>
+  </section>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="plan" aria-selected="true">План</button>
+    <button role="tab" data-tab="books" aria-selected="false">Книги</button>
+    <button role="tab" data-tab="linkedin" aria-selected="false">LinkedIn</button>
+    <button role="tab" data-tab="log" aria-selected="false">Журнал</button>
+  </div>
+
+  <div id="tab-plan" class="proj-grid"></div>
+
+  <section id="tab-books" class="panel" hidden>
+    <div class="panel-head">
+      <h2>10 книг и рецензий</h2>
+      <span class="mono muted" id="books-count"></span>
+    </div>
+    <p class="muted" style="margin:0;font-size:.9rem">Темп: первая книга спокойно в январе, дальше примерно 9 дней на книгу — 7 дней чтения и 2 дня на рецензию. Последняя неделя апреля — запас. Впиши названия, когда определишься.</p>
+    <div class="bar" style="--c:var(--p-books)"><i id="books-bar" style="width:0"></i></div>
+    <div id="books"><div class="empty">Загружаю книги…</div></div>
+  </section>
+
+  <section id="tab-linkedin" class="panel" hidden>
+    <div class="panel-head"><h2>LinkedIn-рутина</h2><span class="muted" style="font-size:.85rem">15 минут в день · 1 пост в неделю</span></div>
+    <div class="routine">
+      <div><b>0–5 мин</b>Лента: 2–3 содержательных комментария людям из твоей сферы.</div>
+      <div><b>5–10 мин</b>Сеть: 1–2 приглашения с короткой запиской, ответы на сообщения.</div>
+      <div><b>10–15 мин</b>Пост недели: идея → черновик → правка. Заметки об учёбе и практике — готовый материал.</div>
+    </div>
+    <div class="routine">
+      <div><b>Пн</b>Выбрать тему поста</div>
+      <div><b>Вт–Ср</b>Черновик по 10 минут</div>
+      <div><b>Чт</b>Опубликовать</div>
+      <div><b>Пт</b>Ответить на комментарии</div>
+    </div>
+    <div class="panel-head" style="margin-top:6px">
+      <h3>15 минут: отмечай дни</h3>
+      <div class="monthnav">
+        <button class="btn ghost small" id="m-prev" aria-label="Предыдущий месяц">←</button>
+        <span class="mono" id="m-label"></span>
+        <button class="btn ghost small" id="m-next" aria-label="Следующий месяц">→</button>
+      </div>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="muted" style="font-size:.85rem" id="cal-stat"></div>
+    <h3 style="margin-top:8px">Пост недели</h3>
+    <div class="list weeks" id="weeks"></div>
+  </section>
+
+  <section id="tab-log" class="panel" hidden>
+    <div class="panel-head"><h2>Журнал прогресса</h2></div>
+    <form class="logform" id="logform">
+      <textarea id="log-text" placeholder="Что сделала сегодня, что поняла, что мешает"></textarea>
+      <div class="line">
+        <select id="log-proj" aria-label="Проект"></select>
+        <button class="btn" type="submit">Добавить запись</button>
+      </div>
+    </form>
+    <div id="log"><div class="empty">Загружаю журнал…</div></div>
+  </section>
+</div>
+
+<dialog id="dlg">
+  <form id="dlg-form" method="dialog">
+    <h2 id="dlg-title">Задача</h2>
+    <label>Название<input id="f-title" type="text" required></label>
+    <label>Блок<select id="f-proj"></select></label>
+    <div class="two">
+      <label>Начать<input id="f-start" type="date"></label>
+      <label>Срок<input id="f-due" type="date"></label>
+    </div>
+    <label>Заметки<textarea id="f-note"></textarea></label>
+    <div class="actions">
+      <button type="button" class="btn ghost small" id="f-del">Удалить</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost" id="f-cancel">Отмена</button>
+      <button type="submit" class="btn" id="f-save">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="sdlg">
+  <form id="s-form">
+    <h2>Ключ доступа GitHub</h2>
+    <p class="muted" style="margin:0;font-size:.88rem">Данные трекера лежат в твоём приватном репозитории. Ключ хранится только в этом браузере и отправляется только на GitHub.</p>
+    <div class="two">
+      <label>Владелец<input id="s-owner" type="text" autocomplete="off" autocapitalize="off"></label>
+      <label>Репозиторий с данными<input id="s-repo" type="text" autocomplete="off" autocapitalize="off"></label>
+    </div>
+    <label>Ключ (fine-grained token)<input id="s-token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+    <div class="actions">
+      <button type="button" class="btn ghost small" id="s-forget">Забыть ключ на этом устройстве</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost" id="s-cancel">Отмена</button>
+      <button type="submit" class="btn">Подключить</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const PROJECTS = [
+  {id:"reports",  name:"Отчёты",            c:"var(--p-reports)",  deadline:"2026-12-31", hint:"все отчёты готовы к 31 декабря"},
+  {id:"practice", name:"Отчёт по практике", c:"var(--p-practice)", deadline:"2027-01-31", hint:"пишу во время практики, в идеале до конца января"},
+  {id:"thesis",   name:"Masterarbeit",      c:"var(--p-thesis)",   deadline:"2027-01-31", hint:"тема и письмо научному руководителю в январе"},
+  {id:"linkedin", name:"LinkedIn",          c:"var(--p-linkedin)", deadline:null, hint:"15 минут в день и пост раз в неделю"},
+  {id:"other",    name:"Входящие и другое", c:"var(--p-other)",    deadline:null, hint:"быстрые записи — разбери и перенеси в нужный блок"},
+];
+const PMAP = Object.fromEntries(PROJECTS.map(p=>[p.id,p]));
+const BOOKS_P = {id:"books",name:"Книги",c:"var(--p-books)",deadline:"2027-04-30"};
+
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const MON=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+const MON_FULL=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const fmt=s=>{if(!s)return"";const d=parse(s);return d.getDate()+" "+MON[d.getMonth()]};
+const mondayOf=s=>{const d=parse(s);const wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd);return iso(d)};
+const TODAY=iso(new Date());
+const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==="class")e.className=v;else if(k==="style")e.style.cssText=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v)}for(const k of kids.flat()){if(k==null||k===false)continue;e.append(k instanceof Node?k:document.createTextNode(String(k)))}return e};
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:(m>=2&&m<=4&&(h<10||h>=20)?b:c)};
+
+const S={tasks:[],books:[],log:[],liDays:{},liPosts:{},loaded:{tasks:false,books:false,log:false},db:null,canWrite:false};
+let calMonth=TODAY.slice(0,7);
+
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2200)}
+function status(msg){const b=document.getElementById("status");b.textContent=msg||"";b.hidden=!msg}
+async function write(fn,okMsg){
+  if(!S.db){toast("Сначала подключи ключ доступа");return false}
+  try{await fn(S.db);if(okMsg)toast(okMsg);return true}
+  catch(e){toast(e&&e.code==="quota_exceeded"?"Место в базе закончилось — удали старые записи":"Не сохранилось, попробуй ещё раз");console.error(e);return false}
+}
+
+/* ---------- task helpers ---------- */
+function dueState(t){
+  if(t.status==="done")return null;
+  if(t.due&&t.due<TODAY)return{cls:"late",txt:"просрочено на "+diff(t.due,TODAY)+" дн."};
+  if(t.due){const d=diff(TODAY,t.due);if(d===0)return{cls:"soon",txt:"сегодня"};if(d<=3)return{cls:"soon",txt:"через "+d+" дн."}}
+  if(t.start&&t.start<=TODAY)return{cls:"now",txt:"в работе"};
+  return null;
+}
+function range(t){if(t.start&&t.due)return fmt(t.start)+" – "+fmt(t.due);if(t.due)return"до "+fmt(t.due);if(t.start)return"с "+fmt(t.start);return"без срока"}
+function sortTasks(a,b){return(a.status==="done")-(b.status==="done")||(a.order??999)-(b.order??999)||(a.due||"9999").localeCompare(b.due||"9999")||(a.title||"").localeCompare(b.title||"")}
+
+function taskRow(t,showProj){
+  const p=PMAP[t.project]||PMAP.other;
+  const st=dueState(t);
+  const cb=el("input",{type:"checkbox",class:"chk",style:"--c:"+p.c,"aria-label":"Готово: "+t.title});
+  cb.checked=t.status==="done";
+  cb.addEventListener("change",()=>write(db=>db.doc("tasks/"+t.id).update({status:cb.checked?"done":"todo",doneAt:cb.checked?TODAY:null}),cb.checked?"Готово ✓":null));
+  const body=el("div",{class:"t",tabindex:"0",role:"button",onclick:()=>openTask(t),onkeydown:e=>{if(e.key==="Enter")openTask(t)}},
+    el("div",{class:"title"},t.title||"Без названия"),
+    el("div",{class:"meta"},
+      showProj?el("span",{class:"pill proj",style:"--c:"+p.c},p.name):null,
+      el("span",{class:"mono"},range(t)),
+      st?el("span",{class:"pill "+st.cls},st.txt):null),
+    t.note?el("div",{class:"note"},t.note.length>140?t.note.slice(0,140)+"…":t.note):null);
+  return el("div",{class:"row"+(t.status==="done"?" done":"")},cb,body,el("span"));
+}
+
+/* ---------- render ---------- */
+function renderDeadlines(){
+  const box=document.getElementById("deadlines");box.replaceChildren();
+  const items=[...PROJECTS.filter(p=>p.deadline),BOOKS_P];
+  for(const p of items){
+    let done,total;
+    if(p.id==="books"){total=S.books.length*2;done=S.books.reduce((n,b)=>n+(b.read?1:0)+(b.review?1:0),0)}
+    else{const ts=S.tasks.filter(t=>t.project===p.id);total=ts.length;done=ts.filter(t=>t.status==="done").length}
+    const d=diff(TODAY,p.deadline);
+    box.append(el("div",{class:"dl",style:"--c:"+p.c},
+      el("div",{class:"name"},el("span",{class:"dot"}),p.name),
+      el("div",{class:"days"},d>=0?d:"−"+(-d),el("small",{}," "+plural(Math.abs(d),"день","дня","дней")+" · до "+fmt(p.deadline))),
+      el("div",{class:"bar"},el("i",{style:"width:"+(total?Math.round(done/total*100):0)+"%"})),
+      el("div",{class:"mono muted"},total?done+" из "+total+(p.id==="books"?" шагов":" задач"):"ещё нет задач")));
+  }
+}
+
+function renderFocus(){
+  const box=document.getElementById("focus");box.replaceChildren();
+  if(!S.loaded.tasks){box.append(el("div",{class:"empty"},"Загружаю задачи…"));return}
+  const soon=addDays(TODAY,10);
+  const ts=S.tasks.filter(t=>t.status!=="done"&&t.project!=="other"&&((t.start&&t.start<=TODAY)||(t.due&&t.due<=soon))).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
+  for(const t of ts)box.append(taskRow(t,true));
+  const cur=S.books.find(b=>!(b.read&&b.review)&&b.readStart&&b.readStart<=TODAY);
+  if(cur){
+    const stage=!cur.read?"читаю до "+fmt(cur.readEnd):"рецензия до "+fmt(cur.reviewEnd);
+    box.append(el("div",{class:"row"},el("span",{class:"dot",style:"--c:var(--p-books);margin:7px 6px"}),
+      el("div",{class:"t",onclick:()=>selectTab("books")},el("div",{class:"title"},"Книга "+cur.n+(cur.title?": "+cur.title:"")),
+        el("div",{class:"meta"},el("span",{class:"pill proj",style:"--c:var(--p-books)"},"Книги"),el("span",{class:"mono"},stage))),el("span")));
+  }
+  const li=S.liDays[TODAY.slice(0,7)]||{};
+  const liDone=!!li[TODAY.slice(8)];
+  const cb=el("input",{type:"checkbox",class:"chk",style:"--c:var(--p-linkedin)","aria-label":"LinkedIn 15 минут сегодня"});cb.checked=liDone;
+  cb.addEventListener("change",()=>toggleLiDay(TODAY,cb.checked));
+  box.append(el("div",{class:"row"+(liDone?" done":"")},cb,el("div",{class:"t",onclick:()=>selectTab("linkedin")},el("div",{class:"title"},"LinkedIn — 15 минут сегодня"),el("div",{class:"meta"},el("span",{class:"pill proj",style:"--c:var(--p-linkedin)"},"Каждый день"))),el("span")));
+  if(!ts.length&&!cur)box.prepend(el("div",{class:"empty"},"Срочного нет. Загляни в «План», чтобы выбрать следующий шаг."));
+}
+
+function renderTimeline(){
+  const box=document.getElementById("timeline");box.replaceChildren();
+  const A="2026-12-01",B="2027-04-30",span=diff(A,B)+1;
+  const pos=s=>Math.max(0,Math.min(100,diff(A,s)/span*100));
+  const months=el("div",{class:"months"});
+  const gridlines=[];
+  for(let d=A;d<=B;d=iso(new Date(parse(d).getFullYear(),parse(d).getMonth()+1,1))){
+    months.append(el("span",{style:"left:"+pos(d)+"%"},MON[parse(d).getMonth()]));gridlines.push(pos(d));
+  }
+  box.append(el("div"),months);
+  const rows=[
+    {p:PMAP.reports,segs:S.tasks.filter(t=>t.project==="reports")},
+    {p:PMAP.practice,segs:S.tasks.filter(t=>t.project==="practice")},
+    {p:PMAP.thesis,segs:S.tasks.filter(t=>t.project==="thesis")},
+    {p:BOOKS_P,segs:S.books.flatMap(b=>b.readStart?[{start:b.readStart,due:b.reviewEnd||b.readEnd,status:b.read&&b.review?"done":"todo",title:"Книга "+b.n}]:[])},
+    {p:PMAP.linkedin,segs:[{start:A,due:B,status:"todo",title:"Каждый день"}]},
+  ];
+  const nowPct=pos(TODAY);
+  for(const r of rows){
+    const track=el("div",{class:"track",style:"--c:"+r.p.c});
+    for(const g of gridlines)track.append(el("span",{class:"gridline",style:"left:"+g+"%"}));
+    for(const s of r.segs){
+      const st=s.start||s.due,en=s.due||s.start;if(!st)continue;
+      const l=pos(st),w=Math.max(.6,pos(addDays(en,1))-l);
+      track.append(el("span",{class:"seg"+(s.status==="done"?" done":""),style:"left:"+l+"%;width:"+w+"%",title:(s.title||"")+" · "+range(s)}));
+    }
+    if(TODAY>=A&&TODAY<=B)track.append(el("span",{class:"now-line",style:"left:"+nowPct+"%",title:"Сегодня"}));
+    box.append(el("div",{class:"lab"},el("span",{class:"dot",style:"--c:"+r.p.c}),r.p.id==="practice"?"Практика":r.p.name),track);
+  }
+}
+
+function renderPlan(){
+  const box=document.getElementById("tab-plan");box.replaceChildren();
+  for(const p of PROJECTS){
+    const ts=S.tasks.filter(t=>(t.project||"other")===p.id||(p.id==="other"&&!PMAP[t.project])).sort(sortTasks);
+    const done=ts.filter(t=>t.status==="done").length;
+    const list=el("div",{class:"list"});
+    if(!S.loaded.tasks)list.append(el("div",{class:"empty"},"Загружаю…"));
+    else if(!ts.length)list.append(el("div",{class:"empty"},p.id==="other"?"Пусто. Сюда попадает всё из строки «Записать» наверху.":"Пока нет задач в этом блоке."));
+    for(const t of ts)list.append(taskRow(t,false));
+    box.append(el("section",{class:"panel proj",style:"--c:"+p.c},
+      el("div",{class:"panel-head"},el("h2",{},p.name),p.deadline?el("span",{class:"pill proj"},"до "+fmt(p.deadline)):null),
+      el("div",{class:"sub"},p.hint),
+      ts.length?el("div",{class:"prog"},el("div",{class:"bar"},el("i",{style:"width:"+Math.round(done/ts.length*100)+"%"})),el("span",{class:"mono muted"},done+"/"+ts.length)):null,
+      list,
+      el("div",{},el("button",{class:"linkbtn",type:"button",onclick:()=>openTask(null,p.id)},"+ Добавить задачу"))));
+  }
+}
+
+function renderBooks(){
+  const box=document.getElementById("books");box.replaceChildren();
+  if(!S.loaded.books){box.append(el("div",{class:"empty"},"Загружаю книги…"));return}
+  const bs=[...S.books].sort((a,b)=>a.n-b.n);
+  if(!bs.length){box.append(el("div",{class:"empty"},"Список книг пуст."));}
+  const steps=bs.reduce((n,b)=>n+(b.read?1:0)+(b.review?1:0),0);
+  document.getElementById("books-count").textContent=bs.filter(b=>b.read&&b.review).length+" / "+(bs.length||10)+" готово";
+  document.getElementById("books-bar").style.width=(bs.length?Math.round(steps/(bs.length*2)*100):0)+"%";
+  const cur=bs.find(b=>!(b.read&&b.review));
+  for(const b of bs){
+    const ref=()=>S.db.doc("books/"+b.id);
+    const field=(key,ph)=>{const i=el("input",{type:"text",id:"b-"+b.id+"-"+key,placeholder:ph,value:b[key]||""});
+      i.addEventListener("change",()=>write(()=>ref().update({[key]:i.value.trim()}),"Сохранено"));return i};
+    const chk=(key,label)=>{const c=el("input",{type:"checkbox",class:"chk",style:"--c:var(--p-books)"});c.checked=!!b[key];
+      c.addEventListener("change",()=>write(()=>ref().update({[key]:c.checked})));return el("label",{},c,label)};
+    box.append(el("div",{class:"book"+(b===cur?" current":"")},
+      el("div",{class:"num"},b.n),
+      el("div",{class:"fields"},field("title","Название"),field("author","Автор"),
+        el("div",{class:"checks"},chk("read","прочитана"),chk("review","рецензия"),
+          el("span",{class:"mono muted"},"чтение "+fmt(b.readStart)+"–"+fmt(b.readEnd)+" · рецензия до "+fmt(b.reviewEnd)),
+          (!b.review&&b.reviewEnd&&b.reviewEnd<TODAY)?el("span",{class:"pill late"},"отстаёт"):null))));
+  }
+}
+
+function renderLinkedIn(){
+  const [y,m]=calMonth.split("-").map(Number);
+  document.getElementById("m-label").textContent=MON_FULL[m-1]+" "+y;
+  const cal=document.getElementById("cal");cal.replaceChildren();
+  for(const w of["Пн","Вт","Ср","Чт","Пт","Сб","Вс"])cal.append(el("div",{class:"wd"},w));
+  const first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),off=(first.getDay()+6)%7;
+  for(let i=0;i<off;i++)cal.append(el("span"));
+  const md=S.liDays[calMonth]||{};let cnt=0,past=0;
+  for(let d=1;d<=days;d++){
+    const ds=calMonth+"-"+pad(d),on=!!md[pad(d)];if(on)cnt++;if(ds<=TODAY)past++;
+    cal.append(el("button",{type:"button",class:(on?"on ":"")+(ds===TODAY?"is-today":""),disabled:ds>TODAY,"aria-pressed":on?"true":"false","aria-label":d+" "+MON[m-1],onclick:()=>toggleLiDay(ds,!on)},d));
+  }
+  document.getElementById("cal-stat").textContent=past?("Отмечено "+cnt+" из "+past+" "+plural(past,"дня","дней","дней")+" в этом месяце"):"Месяц ещё не начался";
+  // weeks: current month's Mondays + next 3 weeks
+  const wbox=document.getElementById("weeks");wbox.replaceChildren();
+  const startW=mondayOf(calMonth+"-01");const weeks=[];
+  for(let w=startW;w<=calMonth+"-"+pad(days);w=addDays(w,7))weeks.push(w);
+  for(const w of weeks){
+    const p=S.liPosts[w]||{};
+    const cb=el("input",{type:"checkbox",class:"chk",style:"--c:var(--p-linkedin)","aria-label":"Пост опубликован, неделя с "+fmt(w)});cb.checked=!!p.done;
+    const inp=el("input",{type:"text",id:"post-"+w,placeholder:"Тема поста",value:p.topic||""});
+    const save=patch=>write(db=>db.doc("linkedin_posts/"+w).set({...(S.liPosts[w]||{}),week:w,...patch}));
+    cb.addEventListener("change",()=>save({done:cb.checked}).then(ok=>ok&&cb.checked&&toast("Пост недели есть ✓")));
+    inp.addEventListener("change",()=>save({topic:inp.value.trim()}));
+    const isNow=w===mondayOf(TODAY);
+    wbox.append(el("div",{class:"row"+(p.done?" done":"")},cb,el("div",{style:"display:flex;flex-direction:column;gap:4px;min-width:0"},
+      el("div",{class:"meta"},el("span",{class:"mono"},fmt(w)+" – "+fmt(addDays(w,6))),isNow?el("span",{class:"pill now"},"эта неделя"):null,(!p.done&&addDays(w,6)<TODAY)?el("span",{class:"pill late"},"пропущено"):null),inp)));
+  }
+}
+
+function renderLog(){
+  const box=document.getElementById("log");box.replaceChildren();
+  if(!S.loaded.log){box.append(el("div",{class:"empty"},"Загружаю журнал…"));return}
+  if(!S.log.length){box.append(el("div",{class:"empty"},"Записей пока нет. Пара строк в конце дня — и через месяц будет видно, сколько всего сделано."));return}
+  for(const e of S.log){
+    const p=PMAP[e.project]||(e.project==="books"?BOOKS_P:null);
+    let armed=false;
+    const del=el("button",{class:"linkbtn",type:"button",style:"color:var(--muted)"},"удалить");
+    del.addEventListener("click",()=>{if(!armed){armed=true;del.textContent="точно удалить?";del.style.color="var(--bad)";setTimeout(()=>{armed=false;del.textContent="удалить";del.style.color="var(--muted)"},3000);return}write(db=>db.doc("log/"+e.id).delete(),"Запись удалена")});
+    box.append(el("div",{class:"entry"},el("div",{class:"meta"},el("span",{class:"mono"},fmt(e.date)),p?el("span",{class:"pill proj",style:"--c:"+p.c},p.name):null,el("span",{style:"flex:1"}),del),el("p",{},e.text)));
+  }
+}
+
+function renderAll(){renderDeadlines();renderFocus();renderTimeline();renderPlan();renderBooks();renderLinkedIn();renderLog()}
+
+/* ---------- actions ---------- */
+function toggleLiDay(ds,on){
+  const mk=ds.slice(0,7),dk=ds.slice(8);
+  const days={...(S.liDays[mk]||{})};if(on)days[dk]=true;else delete days[dk];
+  write(db=>db.doc("linkedin_days/"+mk).set({month:mk,days}),on?"15 минут засчитаны ✓":null);
+}
+
+const dlg=document.getElementById("dlg");let editing=null;
+function openTask(t,proj){
+  editing=t;
+  document.getElementById("dlg-title").textContent=t?"Задача":"Новая задача";
+  document.getElementById("f-title").value=t?.title||"";
+  document.getElementById("f-proj").value=t?.project&&PMAP[t.project]?t.project:(proj||"other");
+  document.getElementById("f-start").value=t?.start||"";
+  document.getElementById("f-due").value=t?.due||"";
+  document.getElementById("f-note").value=t?.note||"";
+  const del=document.getElementById("f-del");del.hidden=!t;del.textContent="Удалить";del.className="btn ghost small";del.dataset.armed="";
+  dlg.showModal();
+}
+document.getElementById("f-cancel").onclick=()=>dlg.close();
+document.getElementById("f-del").onclick=e=>{
+  const b=e.currentTarget;
+  if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Точно удалить?";b.className="btn danger small";return}
+  const id=editing.id;dlg.close();write(db=>db.doc("tasks/"+id).delete(),"Задача удалена");
+};
+document.getElementById("dlg-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const data={title:document.getElementById("f-title").value.trim(),project:document.getElementById("f-proj").value,
+    start:document.getElementById("f-start").value||null,due:document.getElementById("f-due").value||null,note:document.getElementById("f-note").value.trim()};
+  if(!data.title)return;
+  const t=editing;dlg.close();
+  if(t)write(db=>db.doc("tasks/"+t.id).update(data),"Сохранено");
+  else write(db=>db.collection("tasks").add({...data,status:"todo",order:999,created:TODAY}),"Задача добавлена");
+});
+document.getElementById("capture").addEventListener("submit",e=>{
+  e.preventDefault();const i=document.getElementById("capture-input");const v=i.value.trim();if(!v)return;
+  write(db=>db.collection("tasks").add({title:v,project:"other",status:"todo",order:999,start:null,due:null,note:"",created:TODAY}),"Записано во «Входящие»").then(ok=>{if(ok)i.value=""});
+});
+document.getElementById("logform").addEventListener("submit",e=>{
+  e.preventDefault();const ta=document.getElementById("log-text");const v=ta.value.trim();if(!v)return;
+  write(db=>db.collection("log").add({text:v,project:document.getElementById("log-proj").value,date:TODAY,ts:Date.now()}),"Записано в журнал").then(ok=>{if(ok)ta.value=""});
+});
+document.getElementById("m-prev").onclick=()=>{const[y,m]=calMonth.split("-").map(Number);const d=new Date(y,m-2,1);calMonth=d.getFullYear()+"-"+pad(d.getMonth()+1);renderLinkedIn()};
+document.getElementById("m-next").onclick=()=>{const[y,m]=calMonth.split("-").map(Number);const d=new Date(y,m,1);calMonth=d.getFullYear()+"-"+pad(d.getMonth()+1);renderLinkedIn()};
+
+function selectTab(name){
+  for(const b of document.querySelectorAll("#tabs button"))b.setAttribute("aria-selected",String(b.dataset.tab===name));
+  for(const n of["plan","books","linkedin","log"])document.getElementById("tab-"+n).hidden=n!==name;
+  try{localStorage.setItem("tab",name)}catch{}
+}
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)selectTab(b.dataset.tab)});
+
+/* ---------- init ---------- */
+(function initStatic(){
+  const d=new Date();
+  document.getElementById("today").textContent="Сегодня "+d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear();
+  const fp=document.getElementById("f-proj"),lp=document.getElementById("log-proj");
+  for(const p of PROJECTS)fp.append(el("option",{value:p.id},p.name));
+  lp.append(el("option",{value:""},"Без блока"));
+  for(const p of[...PROJECTS.slice(0,3),BOOKS_P,...PROJECTS.slice(3)])lp.append(el("option",{value:p.id},p.name));
+  try{const t=localStorage.getItem("tab");if(t)selectTab(t)}catch{}
+  renderAll();
+})();
+
+/* ---------- хранение в приватном репозитории GitHub ---------- */
+const GH_DEFAULT={owner:"zavadska16iryna03-web",repo:"tracker-data",path:"data.json"};
+const GH={...GH_DEFAULT,token:"",sha:null,data:null,saving:false,dirty:false};
+function lsGet(k){try{return localStorage.getItem(k)||""}catch{return""}}
+function lsSet(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}
+GH.owner=lsGet("gh_owner")||GH.owner; GH.repo=lsGet("gh_repo")||GH.repo; GH.token=lsGet("gh_token");
+
+function setSync(msg,bad){const s=document.getElementById("sync");s.textContent=msg||"";s.style.color=bad?"var(--bad)":""}
+function b64enc(str){const bytes=new TextEncoder().encode(str);let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(bin)}
+function b64dec(b){const bin=atob(b.replace(/\s/g,""));return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
+function api(method,body){
+  return fetch(`https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}/contents/${GH.path}`+(method==="GET"?`?t=${Date.now()}`:""),{
+    method,cache:"no-store",
+    headers:{Authorization:"Bearer "+GH.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},
+    body:body?JSON.stringify(body):undefined});
+}
+async function fetchRemote(){
+  const r=await api("GET");
+  if(r.status===401||r.status===403)throw{code:"auth"};
+  if(r.status===404)throw{code:"notfound"};
+  if(!r.ok)throw{code:"net"};
+  const j=await r.json();
+  return{sha:j.sha,data:JSON.parse(b64dec(j.content))};
+}
+function derive(){
+  const D=GH.data;
+  const arr=c=>Object.entries(D[c]||{}).map(([id,v])=>({id,...v}));
+  S.tasks=arr("tasks"); S.books=arr("books");
+  S.log=arr("log").sort((a,b)=>(b.ts||0)-(a.ts||0));
+  S.liDays=Object.fromEntries(Object.entries(D.linkedin_days||{}).map(([k,v])=>[k,v.days||{}]));
+  S.liPosts=D.linkedin_posts||{};
+  S.loaded={tasks:true,books:true,log:true};
+}
+function changed(){derive();renderAll();scheduleSave()}
+const clone=v=>JSON.parse(JSON.stringify(v));
+function makeDb(){
+  const col=c=>(GH.data[c]=GH.data[c]||{});
+  return{
+    doc(p){const[c,id]=p.split("/");return{
+      async set(v){col(c)[id]=clone(v);changed()},
+      async update(v){if(!col(c)[id])throw{code:"invalid_argument"};Object.assign(col(c)[id],clone(v));changed()},
+      async delete(){delete col(c)[id];changed()}}},
+    collection(c){return{async add(v){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);col(c)[id]=clone(v);changed();return{id}}}}
+  };
+}
+let saveTimer=null;
+function scheduleSave(){GH.dirty=true;setSync("Сохраняю…");clearTimeout(saveTimer);saveTimer=setTimeout(save,1200)}
+async function save(){
+  if(GH.saving){scheduleSave();return}
+  GH.saving=true;GH.dirty=false;
+  try{
+    const body={message:"Трекер: обновление "+new Date().toLocaleString("ru-RU"),content:b64enc(JSON.stringify(GH.data,null,1)),sha:GH.sha};
+    let r=await api("PUT",body);
+    if(r.status===409||r.status===422){const cur=await fetchRemote();body.sha=cur.sha;r=await api("PUT",body)}
+    if(r.status===401||r.status===403)throw{code:"auth"};
+    if(!r.ok)throw{code:"net"};
+    GH.sha=(await r.json()).content.sha;
+    if(!GH.dirty)setSync("Сохранено ✓");
+  }catch(e){
+    GH.dirty=true;
+    if(e&&e.code==="auth"){setSync("Ключ не подходит — открой «Ключ доступа»",true)}
+    else{setSync("Нет связи — сохраню позже",true);clearTimeout(saveTimer);saveTimer=setTimeout(save,8000)}
+  }finally{GH.saving=false}
+}
+async function loadFromGitHub(){
+  if(!GH.token){status("Чтобы увидеть и сохранять свои данные, нажми «Ключ доступа» справа вверху и вставь ключ GitHub. На каждом устройстве это нужно сделать один раз.");setSync("");return}
+  setSync("Загружаю…");
+  try{
+    const{sha,data}=await fetchRemote();
+    GH.sha=sha;GH.data=data;S.db=makeDb();derive();renderAll();status("");setSync("Сохранено ✓");
+  }catch(e){
+    const m={auth:"GitHub не принял ключ. Проверь, что он скопирован целиком и даёт доступ к репозиторию «"+GH.repo+"».",
+      notfound:"Не нашёлся файл с данными в репозитории «"+GH.owner+"/"+GH.repo+"». Проверь имя в «Ключ доступа».",
+      net:"Не получилось связаться с GitHub. Проверь интернет и обнови страницу."};
+    status(m[e&&e.code]||m.net);setSync("");
+  }
+}
+async function refreshIfIdle(){
+  if(!GH.token||!GH.data||GH.dirty||GH.saving||document.hidden)return;
+  try{const{sha,data}=await fetchRemote();if(sha!==GH.sha&&!GH.dirty&&!GH.saving){GH.sha=sha;GH.data=data;derive();renderAll()}}catch{}
+}
+document.addEventListener("visibilitychange",refreshIfIdle);
+window.addEventListener("focus",refreshIfIdle);
+window.addEventListener("beforeunload",e=>{if(GH.dirty||GH.saving){e.preventDefault();e.returnValue=""}});
+
+/* настройки ключа */
+const sdlg=document.getElementById("sdlg");
+document.getElementById("open-settings").onclick=()=>{
+  document.getElementById("s-owner").value=GH.owner;document.getElementById("s-repo").value=GH.repo;
+  document.getElementById("s-token").value=GH.token;sdlg.showModal();
+};
+document.getElementById("s-cancel").onclick=()=>sdlg.close();
+document.getElementById("s-forget").onclick=()=>{lsSet("gh_token","");GH.token="";GH.data=null;S.db=null;
+  S.tasks=[];S.books=[];S.log=[];S.liDays={};S.liPosts={};sdlg.close();renderAll();loadFromGitHub()};
+document.getElementById("s-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  GH.owner=document.getElementById("s-owner").value.trim()||GH_DEFAULT.owner;
+  GH.repo=document.getElementById("s-repo").value.trim()||GH_DEFAULT.repo;
+  GH.token=document.getElementById("s-token").value.trim();
+  lsSet("gh_owner",GH.owner===GH_DEFAULT.owner?"":GH.owner);lsSet("gh_repo",GH.repo===GH_DEFAULT.repo?"":GH.repo);lsSet("gh_token",GH.token);
+  sdlg.close();loadFromGitHub();
+});
+loadFromGitHub();
+</script>
+</body></html>
