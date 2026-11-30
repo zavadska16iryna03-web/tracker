@@ -2,7 +2,7 @@
 const SB_URL="https://qzcrulxljphsfapdxilt.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF6Y3J1bHhsanBoc2ZhcGR4aWx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjM1MzgsImV4cCI6MjExMTYzOTUzOH0.l1iLHmiAqJ9K5n_-ZKGdnkYgOopYiKIBILp3YCPlxRs";
 const SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const GH={data:null,version:0,uid:null,email:"",saving:false,dirty:false,channel:null};
+const GH={data:null,version:0,uid:null,email:"",saving:false,dirty:false,channel:null,deleted:new Set()};
 const SKELETON={tasks:{},books:{},entries:{},questions:{},materials:{},ideas:{},portfolio:{},linkedin_days:{},linkedin_posts:{},meta:{}};
 
 function setSync(msg,bad){const s=document.getElementById("sync");s.textContent=msg||"";s.style.color=bad?"var(--bad)":""}
@@ -23,7 +23,7 @@ function makeDb(){
     doc(p){const[c,id]=p.split("/");return{
       async set(v){col(c)[id]=clone(v);changed()},
       async update(v){if(!col(c)[id])throw{code:"invalid_argument"};Object.assign(col(c)[id],clone(v));changed()},
-      async delete(){delete col(c)[id];changed()}}},
+      async delete(){delete col(c)[id];GH.deleted.add(c+"/"+id);changed()}}},
     collection(c){return{async add(v){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);col(c)[id]=clone(v);changed();return{id}}}}
   };
 }
@@ -36,11 +36,13 @@ async function save(){
     const payload=clone(GH.data);
     let{data,error}=await SB.from("user_data").update({data:payload,version:GH.version+1,updated_at:new Date().toISOString()}).eq("user_id",GH.uid).eq("version",GH.version).select("version");
     if(error)throw error;
-    if(!data||!data.length){ // другое устройство успело сохранить — берём его версию и записываем свои правки поверх
-      const cur=await SB.from("user_data").select("version").eq("user_id",GH.uid).single();
+    if(!data||!data.length){ // кто-то (другое устройство или Claude) успел сохранить — объединяем, ничего не теряя
+      const cur=await SB.from("user_data").select("data,version").eq("user_id",GH.uid).single();
       if(cur.error)throw cur.error;
-      ({data,error}=await SB.from("user_data").update({data:payload,version:cur.data.version+1,updated_at:new Date().toISOString()}).eq("user_id",GH.uid).eq("version",cur.data.version).select("version"));
+      const merged=mergeData(cur.data.data||{},payload);
+      ({data,error}=await SB.from("user_data").update({data:merged,version:cur.data.version+1,updated_at:new Date().toISOString()}).eq("user_id",GH.uid).eq("version",cur.data.version).select("version"));
       if(error||!data||!data.length)throw error||{message:"conflict"};
+      GH.data={...clone(SKELETON),...merged};derive();renderAll();
     }
     GH.version=data[0].version;
     if(!GH.dirty)setSync("Сохранено ✓");
@@ -48,6 +50,16 @@ async function save(){
     console.error(e);GH.dirty=true;
     setSync("Нет связи — сохраню позже",true);clearTimeout(saveTimer);saveTimer=setTimeout(save,6000);
   }finally{GH.saving=false}
+}
+function mergeData(remote,local){
+  const out=clone(local);
+  for(const[k,v]of Object.entries(remote)){
+    if(!(k in out)){out[k]=clone(v);continue}
+    if(v&&typeof v==="object"&&!Array.isArray(v)&&out[k]&&typeof out[k]==="object"){
+      for(const[id,item]of Object.entries(v)){if(!(id in out[k])&&!GH.deleted.has(k+"/"+id))out[k][id]=clone(item)}
+    }
+  }
+  return out;
 }
 async function loadData(){
   setSync("Загружаю…");
