@@ -17,20 +17,25 @@ src = rep('<div class="toast" id="toast" hidden></div>', '''<dialog id="sdlg">
   <form id="s-form">
     <h2>Вход</h2>
     <div id="s-in">
-      <p class="muted" style="margin:0 0 10px;font-size:.88rem">Введи свой email — пришлёт письмо со ссылкой для входа. Пароль не нужен. На каждом устройстве нужно войти один раз.</p>
-      <label>Email<input id="s-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></label>
+      <p class="muted" style="margin:0 0 10px;font-size:.88rem">Войди один раз на каждом устройстве — дальше сайт тебя помнит.</p>
+      <label>Email<input id="s-email" type="email" autocomplete="username" inputmode="email" placeholder="you@example.com"></label>
+      <label style="margin-top:8px">Пароль<input id="s-pass" type="password" autocomplete="current-password" placeholder="Твой пароль"></label>
       <p id="s-msg" class="muted" style="font-size:.88rem;margin:8px 0 0"></p>
       <div class="actions" style="margin-top:12px">
+        <button type="button" class="linkbtn" id="s-magic">Нет пароля или забыла? Прислать ссылку на почту</button>
         <span class="spacer"></span>
         <button type="button" class="btn ghost" id="s-cancel">Отмена</button>
-        <button type="submit" class="btn">Прислать ссылку</button>
+        <button type="submit" class="btn">Войти</button>
       </div>
     </div>
     <div id="s-out" hidden>
       <p style="margin:0">Ты вошла как <b id="s-who"></b>. Данные сохраняются в базе и видны на всех устройствах, где ты вошла.</p>
+      <label style="margin-top:12px">Новый пароль <span class="hint">— задай, чтобы входить без писем</span><input id="s-newpass" type="password" autocomplete="new-password" placeholder="Минимум 8 символов"></label>
+      <p id="s-msg2" class="muted" style="font-size:.88rem;margin:6px 0 0"></p>
       <div class="actions" style="margin-top:12px">
         <button type="button" class="btn ghost small" id="s-logout">Выйти на этом устройстве</button>
         <span class="spacer"></span>
+        <button type="button" class="btn ghost" id="s-setpass">Сохранить пароль</button>
         <button type="button" class="btn" id="s-cancel2">Готово</button>
       </div>
     </div>
