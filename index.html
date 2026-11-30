@@ -356,9 +356,9 @@ dialog textarea{min-height:80px;resize:vertical}
 
 <script>
 const PROJECTS = [
-  {id:"reports",  name:"Отчёты Stepnet",    c:"var(--p-reports)",  deadline:"2026-12-31", hint:"все отчёты готовы к 31 декабря"},
+  {id:"reports",  name:"Отчёты STEP-NET",   c:"var(--p-reports)",  deadline:"2026-12-31", hint:"все отчёты готовы к 31 декабря"},
   {id:"practice", name:"Отчёт по практике", c:"var(--p-practice)", deadline:"2027-01-31", hint:"Forschungsbericht ≈20 стр.; цель — конец января, срок вуза — 8 недель после практики"},
-  {id:"thesis",   name:"Masterarbeit",      c:"var(--p-thesis)",   deadline:"2027-01-31", hint:"в январе тема и письмо научному руководителю, с февраля пишу"},
+  {id:"thesis",   name:"Masterarbeit",      c:"var(--p-thesis)",   deadline:"2027-01-31", hint:"январь: руководитель и тема · до 1 февраля заявка · с 1 марта пишу"},
   {id:"work",     name:"Работа",            c:"var(--p-work)",     deadline:null, hint:"текущие задачи: чем я сейчас занимаюсь"},
   {id:"linkedin", name:"LinkedIn",         c:"var(--p-linkedin)", deadline:null, hint:"15 минут в день и пост раз в неделю"},
   {id:"other",    name:"Входящие и другое", c:"var(--p-other)",    deadline:null, hint:"быстрые записи — разбери и перенеси в нужный блок"},
@@ -613,7 +613,7 @@ document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.cl
 /* ---------- дневник, вопросы, материалы, идеи, портфолио ---------- */
 const ETYPES=[["work","Работа / практика"],["workshop","Воркшоп / курс"],["study","Учёба"],["event","Мероприятие"],["other","Другое"]];
 const ETYPE=Object.fromEntries(ETYPES);
-const ASPECTS={practice:["Практика","var(--p-practice)"],thesis:["Masterarbeit","var(--p-thesis)"],linkedin:["LinkedIn","var(--p-linkedin)"],portfolio:["Портфолио","var(--p-books)"],work:["Работа","var(--p-work)"],reports:["Отчёты Stepnet","var(--p-reports)"],general:["О тебе","var(--p-other)"]};
+const ASPECTS={practice:["Практика","var(--p-practice)"],thesis:["Masterarbeit","var(--p-thesis)"],linkedin:["LinkedIn","var(--p-linkedin)"],portfolio:["Портфолио","var(--p-books)"],work:["Работа","var(--p-work)"],reports:["Отчёты STEP-NET","var(--p-reports)"],general:["О тебе","var(--p-other)"]};
 const MTYPES=[["report","Отчёт"],["practice","Практика"],["thesis","Masterarbeit"],["workshop","Воркшоп / курс"],["linkedin","LinkedIn"],["other","Другое"]];
 const MTYPE=Object.fromEntries(MTYPES);
 const POST_ST=[["idea","Идея"],["draft","Черновик"],["ready","Готов"],["published","Опубликован"]];
