@@ -293,7 +293,7 @@ dialog textarea{min-height:80px;resize:vertical}
 
   <section id="tab-materials" class="panel" hidden>
     <div class="panel-head"><h2>Материалы</h2></div>
-    <p class="lead">Отчёты, документы по практике, презентации, конспекты воркшопов, PDF профиля LinkedIn. Файлы хранятся в твоём приватном репозитории. До 20 МБ на файл.</p>
+    <p class="lead">Отчёты, документы по практике, презентации, конспекты воркшопов, PDF профиля LinkedIn. Файлы хранятся в твоём закрытом хранилище, видишь их только ты. До 20 МБ на файл.</p>
     <form class="matform" id="mat-form">
       <input type="file" id="m-file" aria-label="Файл">
       <div class="line">
@@ -454,7 +454,7 @@ function moveGroup(id,dir){
 function isOpen(id){try{const v=localStorage.getItem("fopen_"+id);if(v!==null)return v==="1"}catch{}return!FOCUS_CLOSED_DEFAULT.includes(id)}
 function renderFocus(){
   const box=document.getElementById("focus");box.replaceChildren();
-  if(!S.loaded.tasks){box.append(el("div",{class:"empty"},"Загружаю задачи…"));return}
+  if(!S.loaded.tasks){box.append(el("div",{class:"empty"},S.needLogin?"Войди (кнопка «Войти» справа вверху), чтобы увидеть свои задачи.":"Загружаю задачи…"));return}
   const oq=Object.values((typeof GH!=="undefined"&&GH.data&&GH.data.questions)||{}).filter(q=>q.status!=="answered").length;
   if(oq)box.append(el("button",{class:"qbanner",type:"button",onclick:()=>selectTab("questions")},el("span",{class:"badge"},oq),"Вопросы от Claude ждут ответа — для практики, темы и постов"));
   const soon=addDays(TODAY,10);
