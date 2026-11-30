@@ -1,27 +1,30 @@
 <title>Учёба и карьера 2026–27</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Comfortaa:wght@600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: single column workbook — focus strip, semester timeline, then tabbed sections (plan, books, LinkedIn, journal) */
+/* Layout: single column workbook — focus strip, timeline, tabbed sections. Look: candy-pink dream house — hot pink accent, rounded pills, script headline */
 :root{
-  --bg:#F3F5F8; --surface:#FFFFFF; --sunk:#E8ECF2; --line:#D6DCE5;
-  --fg:#18202C; --muted:#5D6878; --accent:#2B4FD8; --accent-ink:#FFFFFF;
-  --p-reports:#2B4FD8; --p-practice:#0E8F7E; --p-thesis:#8247C9; --p-books:#C9721F; --p-linkedin:#1F7FA8; --p-other:#6B7585; --p-work:#B4407A;
-  --ok:#1E8E4E; --warn:#B7791F; --bad:#C9362B;
-  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
-  --r:10px;
+  --bg:#FFF0F7; --surface:#FFFFFF; --sunk:#FFE1EF; --line:#F8C3DC;
+  --fg:#3B0C27; --muted:#8C4A6C; --accent:#E0218A; --accent-ink:#FFFFFF;
+  --p-reports:#E0218A; --p-practice:#0FA3B8; --p-thesis:#9A4DDB; --p-books:#E59A00; --p-linkedin:#3D7BEA; --p-other:#B07A97; --p-work:#FF5AA9;
+  --ok:#1C9C61; --warn:#C77A00; --bad:#D6264C;
+  --glow:rgba(224,33,138,.18); --grad-a:#FFD6EA; --grad-b:#FFF0F7;
+  --f-script:"Pacifico","Comfortaa",cursive; --f-display:"Comfortaa","Nunito",system-ui,sans-serif; --f-body:"Nunito",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#10141B; --surface:#181E28; --sunk:#202835; --line:#2C3544;
-  --fg:#E6EAF1; --muted:#97A2B3; --accent:#7D96FF; --accent-ink:#0D1220;
-  --p-reports:#7D96FF; --p-practice:#3CC2AE; --p-thesis:#B58AF0; --p-books:#EBA45A; --p-linkedin:#5BB7DE; --p-other:#97A2B3; --p-work:#E57BB0;
-  --ok:#4CC47F; --warn:#E2AE55; --bad:#F07368; color-scheme:dark}}
+  --bg:#1E0816; --surface:#2A0D20; --sunk:#3A1430; --line:#5C2249;
+  --fg:#FFE8F4; --muted:#E2A5C6; --accent:#FF5CB4; --accent-ink:#2A0019;
+  --p-reports:#FF5CB4; --p-practice:#4FD3E3; --p-thesis:#C69BFF; --p-books:#FFC24D; --p-linkedin:#7FA8FF; --p-other:#D3A3BD; --p-work:#FF8CC6;
+  --ok:#5BD69A; --warn:#FFC24D; --bad:#FF6F8E;
+  --glow:rgba(255,92,180,.22); --grad-a:#3A0F2C; --grad-b:#1E0816; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#10141B; --surface:#181E28; --sunk:#202835; --line:#2C3544;
-  --fg:#E6EAF1; --muted:#97A2B3; --accent:#7D96FF; --accent-ink:#0D1220;
-  --p-reports:#7D96FF; --p-practice:#3CC2AE; --p-thesis:#B58AF0; --p-books:#EBA45A; --p-linkedin:#5BB7DE; --p-other:#97A2B3; --p-work:#E57BB0;
-  --ok:#4CC47F; --warn:#E2AE55; --bad:#F07368; color-scheme:dark}
+  --bg:#1E0816; --surface:#2A0D20; --sunk:#3A1430; --line:#5C2249;
+  --fg:#FFE8F4; --muted:#E2A5C6; --accent:#FF5CB4; --accent-ink:#2A0019;
+  --p-reports:#FF5CB4; --p-practice:#4FD3E3; --p-thesis:#C69BFF; --p-books:#FFC24D; --p-linkedin:#7FA8FF; --p-other:#D3A3BD; --p-work:#FF8CC6;
+  --ok:#5BD69A; --warn:#FFC24D; --bad:#FF6F8E;
+  --glow:rgba(255,92,180,.22); --grad-a:#3A0F2C; --grad-b:#1E0816; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
@@ -192,6 +195,28 @@ dialog textarea{min-height:80px;resize:vertical}
 .checkline input{width:22px!important;height:22px;padding:0!important;flex:none}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:.88rem;z-index:20}
 @media (prefers-reduced-motion:no-preference){.tabs button,.chk{transition:background .15s,border-color .15s}}
+
+/* ---- pink dream theme ---- */
+body{background:radial-gradient(1200px 500px at 50% -120px,var(--grad-a),var(--grad-b) 70%) no-repeat,var(--bg)}
+h1{font-family:var(--f-script);font-weight:400;font-size:clamp(1.9rem,6vw,2.8rem);color:var(--accent);letter-spacing:0;line-height:1.25;text-shadow:0 2px 0 var(--glow)}
+h1::after{content:" ✦";font-family:var(--f-body);font-size:.55em;vertical-align:super;color:var(--accent)}
+.label{color:var(--accent);letter-spacing:.14em}
+section.panel{border-radius:24px;box-shadow:0 8px 24px var(--glow);border-color:var(--line)}
+.dl{border-radius:20px;box-shadow:0 4px 14px var(--glow)}
+.btn{border-radius:999px;box-shadow:0 4px 12px var(--glow);font-weight:800}
+.btn.ghost{box-shadow:none;border-color:var(--accent);color:var(--accent)}
+.capture input,.matform,.card,.fgroup,.qbanner{border-radius:18px}
+.tabs{border-radius:999px;background:var(--sunk)}
+.tabs button{border-radius:999px}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 12px var(--glow)}
+.chk{border-radius:50%}
+.chk:checked{box-shadow:0 0 0 3px var(--glow)}
+.pill{border-radius:999px}
+.tl .track{border-radius:999px}
+.tl .seg{border-radius:999px}
+.bar,.bar > i{border-radius:999px;height:7px}
+dialog{border-radius:24px}
+.linkbtn{color:var(--accent)}
 </style>
 
 <div class="wrap">
