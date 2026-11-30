@@ -201,4 +201,48 @@ function renderPortfolio(){
       url?el("a",{href:url,target:"_blank",rel:"noopener"},"Открыть ссылку"):null));
   }
 }
-function renderExtra(){renderDiary();renderQuestions();renderMaterials();renderIdeas();renderPortfolio()}
+/* отчёт по практике */
+const REP_ST=[["empty","Пусто"],["material","Есть материал"],["draft","Есть в черновике"],["text","Текст от Claude"],["done","Готово"]];
+const REP_STM=Object.fromEntries(REP_ST);
+const REP_CLS={empty:"late",material:"soon",draft:"now",text:"now",done:"now"};
+async function copyText(txt,btn){
+  try{await navigator.clipboard.writeText(txt);btn.textContent="Скопировано ✓"}
+  catch{const ta=el("textarea",{style:"position:fixed;left:-9999px"});ta.value=txt;document.body.append(ta);ta.select();try{document.execCommand("copy");btn.textContent="Скопировано ✓"}catch{btn.textContent="Выдели текст и скопируй"}ta.remove()}
+  setTimeout(()=>btn.textContent="Скопировать текст",2500);
+}
+function openRep(r){
+  openForm(r.title,[
+    {key:"status",label:"Статус",type:"select",options:REP_ST},
+    {key:"note",label:"Что нужно для раздела",type:"textarea"},
+    {key:"text",label:"Текст раздела",hint:"можно править",type:"textarea"},
+  ],r,v=>write(db=>db.doc("report/"+r.id).update({...v,updated:TODAY}),"Сохранено"),null);
+}
+function renderReport(){
+  const box=document.getElementById("report");if(!box)return;box.replaceChildren();
+  const sum=document.getElementById("rep-sum"),bar=document.getElementById("rep-bar"),dbox=document.getElementById("rep-diary");
+  dbox.replaceChildren();
+  if(!GH.data){box.append(el("div",{class:"empty"},"Появится после входа."));sum.textContent="";return}
+  const rs=arr("report").sort((a,b)=>(a.order||0)-(b.order||0));
+  if(!rs.length){box.append(el("div",{class:"empty"},"Разделов пока нет. Попроси Claude разметить отчёт."));return}
+  const okN=rs.filter(r=>["draft","text","done"].includes(r.status)).length;
+  sum.textContent=okN+" из "+rs.length+" разделов";bar.style.width=Math.round(okN/rs.length*100)+"%";
+  const nDiary=arr("entries").filter(e=>e.t_practice).length;
+  dbox.append(el("span",{class:"pill proj",style:"--c:var(--p-diary)"},"Записей в дневнике для практики: "+nDiary),
+    el("button",{class:"linkbtn",type:"button",onclick:()=>{diaryFilter="t_practice";selectTab("diary");renderDiary()}},"Открыть их →"));
+  const Q=(GH.data.questions)||{};
+  for(const r of rs){
+    const qs=(r.questions||[]).map(id=>({id,...(Q[id]||{})})).filter(q=>q.q);
+    const qlist=qs.length?el("div",{class:"qlist"},el("b",{class:"label"},"Вопросы для этого раздела"),
+      ...qs.map(q=>el("button",{type:"button",onclick:()=>selectTab("questions")},el("span",{},q.status==="answered"?"✓":"○"),el("span",{class:q.status==="answered"?"muted":""},q.q)))):null;
+    let txt=null;
+    if(r.text){
+      const cb=el("button",{class:"btn small",type:"button"},"Скопировать текст");cb.onclick=()=>copyText(r.text,cb);
+      txt=el("div",{style:"display:flex;flex-direction:column;gap:6px"},el("b",{class:"label"},"Текст раздела"+(r.textBy==="claude"?" · от Claude":"")),el("div",{class:"reptext"},r.text),el("div",{class:"acts"},cb));
+    }
+    const edit=el("button",{class:"linkbtn",type:"button",onclick:()=>openRep(r)},"Изменить");
+    box.append(el("div",{class:"card rep-card"},
+      el("div",{class:"head"},el("span",{class:"pill "+(REP_CLS[r.status]||"")},REP_STM[r.status]||"Пусто"),r.merkblatt?el("span",{class:"pill"},"Merkblatt "+r.merkblatt):null,r.pages?el("span",{class:"mono"},"~"+r.pages+" стр."):null,el("span",{style:"flex:1"}),edit),
+      el("div",{class:"ttl"},r.title),r.note?el("div",{class:"fld"},r.note):null,qlist,txt));
+  }
+}
+function renderExtra(){renderReport();renderDiary();renderQuestions();renderMaterials();renderIdeas();renderPortfolio()}
