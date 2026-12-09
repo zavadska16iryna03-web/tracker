@@ -179,7 +179,10 @@ section.panel{background:var(--surface);border:1px solid var(--line);border-radi
 .studio-col label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600}
 .studio-col label .hint{font-weight:400;color:var(--muted);font-size:.78rem}
 .studio-col textarea,.studio-col input,.studio-col select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-weight:400;color:inherit;width:100%}
-.studio-col textarea{resize:vertical;min-height:44px;line-height:1.45}
+.studio-col textarea{resize:vertical;min-height:44px;line-height:1.45;overflow-y:hidden}
+.ls-paste{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ls-paste textarea{min-height:120px}
+.ls-paste .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .idea-sug{border:1px dashed color-mix(in srgb,var(--p-linkedin) 50%,var(--line));border-radius:12px;padding:10px 12px;font-size:.88rem;display:flex;flex-direction:column;gap:6px}
 .idea-sug .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
 .tplrow{display:flex;gap:6px;flex-wrap:wrap}
@@ -2160,6 +2163,41 @@ const FIELD_TIPS={
   thanks:"Höchstens 5 Personen mit @ markieren und kurz sagen, wofür du dankst.",
 };
 let lsLast=null;
+/* Felder wachsen mit dem Text */
+function lsGrow(ta){if(!ta||!ta.isConnected||!ta.offsetParent)return;ta.style.height="auto";ta.style.height=(ta.scrollHeight+2)+"px"}
+function lsGrowAll(){document.querySelectorAll("#li-studio textarea").forEach(lsGrow)}
+let lsGrowObs=null;
+function lsWatchGrow(box){
+  if(!lsGrowObs&&"IntersectionObserver"in window)lsGrowObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))lsGrowAll()});
+  if(lsGrowObs){lsGrowObs.disconnect();lsGrowObs.observe(box)}
+}
+window.addEventListener("resize",()=>requestAnimationFrame(lsGrowAll));
+/* Fertigen Text in Bausteine aufteilen */
+function lsSplitText(raw,t){
+  const txt=raw.replace(/\r\n?/g,"\n").split("\n").filter(l=>!/^\s*…?\s*mehr anzeigen/i.test(l)).join("\n");
+  let paras=txt.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  const out={};if(!paras.length)return out;
+  const isList=p=>{const ls=p.split("\n").map(x=>x.trim()).filter(Boolean);return ls.length>1&&ls.every(x=>/^[-–•→*]\s*/.test(x))};
+  const has=k=>t.fields.some(f=>f.k===k);
+  const flds=t.fields.slice();
+  const take=k=>{const i=flds.findIndex(f=>f.k===k);if(i>=0)flds.splice(i,1)};
+  if(has("hook")){out.hook=paras.shift();take("hook")}
+  if(has("cta")&&paras.length&&/\?\s*$/.test(paras[paras.length-1])){out.cta=paras.pop();take("cta")}
+  if(has("thanks")){const i=paras.findIndex(p=>/^(danke|vielen dank|ein großes danke|merci)/i.test(p));if(i>=0){out.thanks=paras.splice(i,1)[0];take("thanks")}}
+  const listF=flds.filter(f=>f.list),textF=flds.filter(f=>!f.list&&f.k!=="cta"&&f.k!=="thanks");
+  const plain=[];
+  for(const p of paras){const lf=isList(p)&&listF.find(f=>!out[f.k]);if(lf)out[lf.k]=p;else plain.push(p)}
+  if(!textF.length){if(plain.length){const k=(listF[0]||flds[0]||t.fields[0]).k;out[k]=[out[k],...plain].filter(Boolean).join("\n\n")}return out}
+  let i=0;
+  textF.forEach((f,n)=>{const left=textF.length-n,cnt=Math.ceil((plain.length-i)/left);if(cnt>0)out[f.k]=plain.slice(i,i+cnt).join("\n\n");i+=cnt});
+  return out;
+}
+function lsApplyPaste(raw){
+  if(!raw.trim()){toast("Erst Text einfügen");return false}
+  const t=LI_TPLMAP[ls.tpl]||LI_TPL[0];
+  if(Object.values(ls.parts).some(v=>(v||"").trim())&&!confirm("Die Bausteine werden mit dem eingefügten Text überschrieben. Weiter?"))return false;
+  ls.parts=lsSplitText(raw,t);lsRenderFields();lsUpdate();toast("Text auf die Bausteine verteilt – bitte kurz prüfen");return true;
+}
 function lsKit(){
   const x=ls.ideaId&&GH.data&&GH.data.ideas&&GH.data.ideas[ls.ideaId];
   const k=(x&&(x.kit||LI_KITS[x.kitRef]))||LI_KITS[ls.kitKey];
@@ -2244,8 +2282,8 @@ function lsRenderFields(){
   const kit=lsKit();
   for(const f of t.fields){
     const ta=el("textarea",{rows:f.list?3:2,"aria-label":f.label});ta.value=ls.parts[f.k]||"";
-    ta.addEventListener("input",()=>{ls.parts[f.k]=ta.value;lsUpdate()});
-    ta.addEventListener("focus",()=>{lsLast={ta,f}});
+    ta.addEventListener("input",()=>{ls.parts[f.k]=ta.value;lsGrow(ta);lsUpdate()});
+    ta.addEventListener("focus",()=>{lsLast={ta,f};lsGrow(ta)});
     const sugs=(kit&&kit[f.k])||[];
     const help=(FIELD_TIPS[f.k]||sugs.length||f.hint)?el("details",{class:"fhelp"},el("summary",{},"Hilfe"),
       f.hint?el("div",{class:"ftip"},f.hint):null,
@@ -2255,6 +2293,7 @@ function lsRenderFields(){
     box.append(el("div",{class:"fblock"},
       el("div",{class:"fhead"},el("span",{class:"flabel"},f.label),help),ta));
   }
+  requestAnimationFrame(lsGrowAll);
   if(!lsLast||!box.contains(lsLast.ta)){const ta=box.querySelectorAll("textarea")[1]||box.querySelector("textarea");lsLast=ta?{ta,f:t.fields[[...box.querySelectorAll("textarea")].indexOf(ta)]}:null}
 }
 function lsLoadIdea(id){
@@ -2323,7 +2362,13 @@ function lsBuildStatic(){
   const box=document.getElementById("li-studio");if(!box)return;box.replaceChildren();
   const sel=el("select",{id:"ls-idea"});sel.addEventListener("change",()=>lsLoadIdea(sel.value));
   const ti=el("input",{id:"ls-title",type:"text",placeholder:"Thema in einem Satz","aria-label":"Thema"});ti.value=ls.title||"";ti.addEventListener("input",()=>{ls.title=ti.value;lsSave()});
-  const cm=el("textarea",{id:"ls-comment",rows:2});cm.value=ls.comment||"";cm.addEventListener("input",()=>{ls.comment=cm.value;lsSave()});
+  const cm=el("textarea",{id:"ls-comment",rows:2});cm.value=ls.comment||"";cm.addEventListener("input",()=>{ls.comment=cm.value;lsGrow(cm);lsSave()});
+  const pasteTa=el("textarea",{rows:5,placeholder:"Fertigen Post hier einfügen – Absätze durch Leerzeilen trennen","aria-label":"Fertiger Text"});
+  pasteTa.addEventListener("input",()=>lsGrow(pasteTa));
+  const pasteBox=el("details",{class:"fhelp"},el("summary",{},"Fertigen Text einfügen und aufteilen"),
+    el("div",{class:"ls-paste"},el("div",{class:"ftip"},"Wähle oben zuerst die Struktur. Der erste Absatz wird zum Hook, eine Frage am Ende zur Frage an die Leser, „Danke …“ zu den Erwähnungen, der Rest wird der Reihe nach verteilt."),pasteTa,
+      el("div",{class:"row"},el("button",{type:"button",class:"btn small",onclick:()=>{if(lsApplyPaste(pasteTa.value)){pasteTa.value="";pasteBox.open=false}}},"In Bausteine aufteilen"))));
+  pasteBox.addEventListener("toggle",()=>requestAnimationFrame(()=>lsGrow(pasteTa)));
   const bPost=el("button",{type:"button",class:"btn small"},"Post kopieren");bPost.onclick=()=>lsCopy(lsText(),bPost,"Post kopieren");
   const bCm=el("button",{type:"button",class:"btn small ghost"},"Kommentar kopieren");bCm.onclick=()=>lsCopy((ls.comment||"").trim(),bCm,"Kommentar kopieren");
   box.append(el("div",{class:"li-box plain"},
@@ -2332,7 +2377,7 @@ function lsBuildStatic(){
         el("label",{},el("span",{},"1. Worüber schreibst du?"),sel),ti,
         el("details",{class:"fhelp"},el("summary",{},"Keine Idee? Vorschlag zeigen"),el("div",{class:"idea-sug",id:"ls-sug"})),
         el("div",{class:"tgroup"},el("span",{class:"tlabel"},"2. Struktur wählen"),el("div",{class:"tplrow",id:"ls-tpl"}),el("div",{class:"tplwhen",id:"ls-when"})),
-        el("span",{class:"tlabel"},"3. Bausteine ausfüllen"),
+        el("span",{class:"tlabel"},"3. Bausteine ausfüllen"),pasteBox,
         el("div",{id:"ls-fields",style:"display:flex;flex-direction:column;gap:10px"}),
         el("label",{},el("span",{},"Erster Kommentar",el("span",{class:"hint"}," – für Links und Quellen")),cm)),
       el("div",{class:"studio-col"},
@@ -2346,7 +2391,7 @@ function lsBuildStatic(){
           el("button",{type:"button",class:"linkbtn",style:"color:var(--muted)",onclick:()=>{if(!confirm("Werkstatt leeren?"))return;ls={ideaId:"",title:"",note:"",tpl:ls.tpl,parts:{},comment:""};lsSave();lsBuildStatic()}},"Leeren")),
         el("details",{class:"fhelp"},el("summary",{},"Quellen und Fakten zum Thema"),el("div",{class:"li-src",id:"ls-src"})),
         el("details",{class:"fhelp"},el("summary",{},"Bild und nach dem Posten"),el("div",{class:"ftip"},"Bild im Hoch- (4:5) oder Querformat (16:9), kein Quadrat; mehrere Bilder bringen mehr Reichweite. Nach dem Posten höchstens 5 % ändern."))))));
-  lsBuilt=true;lsRenderFields();lsUpdate();lsRefresh();
+  lsBuilt=true;lsRenderFields();lsUpdate();lsRefresh();lsWatchGrow(box);
 }
 function renderLiStudio(){if(!lsBuilt)lsBuildStatic();else lsRefresh()}
 
